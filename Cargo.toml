@@ -1,0 +1,36 @@
+[package]
+name = "STM32F405RG_Rust"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+embassy-stm32 = { version = "0.6.0", features = [
+    "defmt",
+    "stm32f405rg",
+    "time-driver-any",
+    "memory-x",
+    "unstable-pac",
+] }
+embassy-executor = { version = "0.10.0", features = [
+    "platform-cortex-m",
+    "executor-thread",
+    "defmt",
+] }
+embassy-time = { version = "0.5.2", features = [
+    "defmt",
+    "defmt-timestamp-uptime",
+] }
+defmt = "1"
+defmt-rtt = "1"
+# panic-halt = "1.0.0"  <-- УДАЛЕНО: конфликтует с panic-probe
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.7"
+
+[profile.dev]
+debug = 2
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"

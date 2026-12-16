@@ -1,0 +1,21 @@
+# Сборка Rust
+/target
+**/*.rs.bk
+
+# Cargo lock — для бинарных крейтов его КАК РАЗ НУЖНО коммитить,
+# поэтому НЕ игнорируем Cargo.lock
+
+# Временные файлы
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Файлы IDE
+.vscode/
+.idea/
+*.iml
+
+# Файлы отладки probe-rs / defmt
+*.log
