@@ -43,7 +43,9 @@ async fn main(_spawner: Spawner) {
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
     let mut display = spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
 
+    display.init_9488().await;
 
+//display.reset().await;
     loop {
         
     }
