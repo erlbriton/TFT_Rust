@@ -1,7 +1,8 @@
 #![no_std]
 #![no_main]
 
-mod peripherals;
+mod gpio_init;
+mod spi_init;
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
@@ -37,7 +38,11 @@ async fn main(_spawner: Spawner) {
     let p = embassy_stm32::init(config);
 
     #[allow(dead_code)]
-    let mut leds = peripherals::init_leds(p.PB0, p.PB1, p.PB9, p.PC4, p.PC6);
+    let mut leds = gpio_init::init_leds(p.PB9, p.PC6);
+
+    // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
+    let mut display = spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
+
 
     loop {
         
