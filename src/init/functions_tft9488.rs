@@ -1,0 +1,84 @@
+use super::consts::*;
+use super::spi_init::outs_spi;
+
+impl<'d> outs_spi<'d> {
+    pub fn set_addr_window(&mut self, x0: u16, y0: u16, x1: u16, y1: u16) {
+        self.writecommand(ILI9488_CASET); // Column addr set
+        self.writedata(&[(x0 >> 8) as u8]);
+        self.writedata(&[(x0 & 0xFF) as u8]); // XSTART
+        self.writedata(&[(x1 >> 8) as u8]);
+        self.writedata(&[(x1 & 0xFF) as u8]); // XEND
+
+        self.writecommand(ILI9488_PASET); // Row addr set
+        self.writedata(&[(y0 >> 8) as u8]);
+        self.writedata(&[(y0 & 0xFF) as u8]); // YSTART
+        self.writedata(&[(y1 >> 8) as u8]);
+        self.writedata(&[(y1 & 0xFF) as u8]); // YEND
+
+        self.writecommand(ILI9488_RAMWR); // write to RAM
+    }
+
+    pub fn write_16_bit_color(&mut self, color: u16) {
+        let r5 = ((color & 0xF800) >> 11) as u16;
+        let g6 = ((color & 0x07E0) >> 5) as u16;
+        let b5 = (color & 0x001F) as u16;
+
+        let r = (r5 * 255 / 31) as u8;
+        let g = (g6 * 255 / 63) as u8;
+        let b = (b5 * 255 / 31) as u8;
+
+        self.writedata(&[r]);
+        self.writedata(&[g]);
+        self.writedata(&[b]);
+    }
+
+    pub fn fill_rect(&mut self, x: i16, y: i16, mut w: i16, mut h: i16, color: u16) {
+    if w <= 0 || h <= 0 {
+        return;
+    }
+    if (x + w - 1) >= ILI9488_TFTWIDTH {
+        w = ILI9488_TFTWIDTH - x;
+    }
+    if (y + h - 1) >= ILI9488_TFTHEIGHT {
+        h = ILI9488_TFTHEIGHT - y;
+    }
+    if w <= 0 || h <= 0 {
+        return;
+    }
+
+    self.set_addr_window(
+        x as u16,
+        y as u16,
+        (x + w - 1) as u16,
+        (y + h - 1) as u16,
+    );
+
+    // Преобразование цвета — один раз на всю заливку, а не на каждый пиксель
+    let r5 = ((color & 0xF800) >> 11) as u16;
+    let g6 = ((color & 0x07E0) >> 5) as u16;
+    let b5 = (color & 0x001F) as u16;
+    let r = (r5 * 255 / 31) as u8;
+    let g = (g6 * 255 / 63) as u8;
+    let b = (b5 * 255 / 31) as u8;
+
+    // Готовим буфер одной строки: w пикселей по 3 байта
+    let mut row_buf = [0u8; 480 * 3];
+    let row_len = (w as usize) * 3;
+    for i in 0..(w as usize) {
+        row_buf[i * 3] = r;
+        row_buf[i * 3 + 1] = g;
+        row_buf[i * 3 + 2] = b;
+    }
+
+    // CS низкий и DC высокий на весь поток данных
+    self.out_cs.set_low();
+    self.out_dc.set_high();
+    for _ in 0..h {
+        self.out_spi.blocking_write(&row_buf[..row_len]).unwrap();
+    }
+    self.out_cs.set_high();
+}
+    pub fn fill_screen(&mut self, color: u16){
+	        self.fill_rect(0, 0,  ILI9488_TFTWIDTH, ILI9488_TFTHEIGHT, color);
+	      }
+}

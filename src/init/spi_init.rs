@@ -6,7 +6,7 @@ use embassy_stm32::spi::mode::Master;
 use embassy_stm32::spi::{BitOrder, Config as SpiConfig, MODE_1, Spi};
 use embassy_stm32::time::Hertz;
 use embassy_time::Timer;
-use crate::consts::*;
+use super::consts::*;
 
 pub struct outs_spi<'d> {
     pub out_rst: Output<'d>,

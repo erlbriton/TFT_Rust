@@ -78,3 +78,5 @@ pub const ILI9488_WHITE: u16 = 0xFFFF;
 pub const ILI9488_ORANGE: u16 = 0xFD20;
 pub const ILI9488_GREENYELLOW: u16 = 0xAFE5;
 pub const ILI9488_PINK: u16 = 0xF81F;
+
+pub const HH: i16 = 3;

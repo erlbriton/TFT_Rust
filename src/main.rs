@@ -1,9 +1,8 @@
 #![no_std]
 #![no_main]
 
-mod gpio_init;
-mod spi_init;
-mod consts;
+mod init;
+
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
@@ -15,6 +14,7 @@ use embassy_stm32::time::Hertz;
 use embassy_stm32::Config;
 use embassy_time::Timer;
 use panic_probe as _;
+use init::consts::*;
 
 #[embassy_executor::main]
 async fn main(_spawner: Spawner) {
@@ -39,14 +39,19 @@ async fn main(_spawner: Spawner) {
     let p = embassy_stm32::init(config);
 
     #[allow(dead_code)]
-    let mut leds = gpio_init::init_leds(p.PB9, p.PC6);
+    let mut leds = init::gpio_init::init_leds(p.PB9, p.PC6);
 
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
-    let mut display = spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
+    let mut display = init::spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
 
     display.init_9488().await;
 
-//display.reset().await;
+display.fill_screen(ILI9488_BLACK);
+display.fill_rect(0, (0 + HH), 465, 2, ILI9488_CYAN);
+display.fill_rect(0, (148 + HH), 465, 2, ILI9488_CYAN);
+display.fill_rect(0, (2 + HH), 2, 148, ILI9488_CYAN);
+display.fill_rect(463, (2 + HH), 2, 148, ILI9488_CYAN);
+ display.fill_rect(149, (0 + HH), 2, 150, ILI9488_CYAN);
     loop {
         
     }
