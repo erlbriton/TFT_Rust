@@ -81,4 +81,43 @@ impl<'d> outs_spi<'d> {
     pub fn fill_screen(&mut self, color: u16){
 	        self.fill_rect(0, 0,  ILI9488_TFTWIDTH, ILI9488_TFTHEIGHT, color);
 	      }
+
+          pub fn draw_image(&mut self, img: &[u16], x: u16, y: u16, mut w: u16, mut h: u16) {
+    // rudimentary clipping (drawChar w/big text requires this)
+    if x >= ILI9488_TFTWIDTH as u16 || y >= ILI9488_TFTHEIGHT as u16 {
+        return;
+    }
+    if (x + w - 1) >= ILI9488_TFTWIDTH as u16 {
+        w = ILI9488_TFTWIDTH as u16 - x;
+    }
+    if (y + h - 1) >= ILI9488_TFTHEIGHT as u16 {
+        h = ILI9488_TFTHEIGHT as u16 - y;
+    }
+
+    self.set_addr_window(x, y, x + w - 1, y + h - 1);
+
+    let mut linebuff = [0u8; ILI9488_TFTWIDTH as usize * 3];
+    let mut count: usize = 0;
+
+    for _ in 0..h {
+        let mut pixcount: usize = 0;
+
+        for _ in 0..w {
+            let b1 = img[count];
+            count += 1;
+            let color = b1;
+
+            linebuff[pixcount] = (((color & 0xF800) >> 11) * 255 / 31) as u8;
+            pixcount += 1;
+            linebuff[pixcount] = (((color & 0x07E0) >> 5) * 255 / 63) as u8;
+            pixcount += 1;
+            linebuff[pixcount] = ((color & 0x001F) * 255 / 31) as u8;
+            pixcount += 1;
+        } // for row
+
+        for b in 0..(w as usize * 3) {
+            self.writedata(&[linebuff[b]]);
+        }
+    }
+}
 }
