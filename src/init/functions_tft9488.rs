@@ -82,10 +82,19 @@ impl<'d> outs_spi<'d> {
     pub fn fill_screen(&mut self, color: u16){
 	        self.fill_rect(0, 0,  ILI9488_TFTWIDTH, ILI9488_TFTHEIGHT, color);
 	      }
-          
+  //----------------------------------------------------------------------------------------------------------        
  // Рисуем картинку
-          pub fn draw_image(&mut self, img: &[u16], x: u16, y: u16, mut w: u16, mut h: u16) {
-    // rudimentary clipping (drawChar w/big text requires this)
+         pub fn draw_image(&mut self, img: &[u16]) {
+    // Извлекаем координаты и размеры из начала массива
+    let mut x = img[0];
+    let mut y = img[1];
+    let mut w = img[2];
+    let mut h = img[3];
+    
+    // Пиксели начинаются с 5-го элемента (индекс 4)
+    let pixels = &img[4..];
+
+    // Clipping (обрезка)
     if x >= ILI9488_TFTWIDTH as u16 || y >= ILI9488_TFTHEIGHT as u16 {
         return;
     }
@@ -103,11 +112,9 @@ impl<'d> outs_spi<'d> {
 
     for _ in 0..h {
         let mut pixcount: usize = 0;
-
         for _ in 0..w {
-            let b1 = img[count];
+            let color = pixels[count];
             count += 1;
-            let color = b1;
 
             linebuff[pixcount] = (((color & 0xF800) >> 11) * 255 / 31) as u8;
             pixcount += 1;
@@ -115,8 +122,7 @@ impl<'d> outs_spi<'d> {
             pixcount += 1;
             linebuff[pixcount] = ((color & 0x001F) * 255 / 31) as u8;
             pixcount += 1;
-        } // for row
-
+        }
         for b in 0..(w as usize * 3) {
             self.writedata(&[linebuff[b]]);
         }

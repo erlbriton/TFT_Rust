@@ -55,7 +55,7 @@ display.fill_rect(0, 5, 2, 148, ILI9488_CYAN);
 display.fill_rect(463, 5, 2, 148, ILI9488_CYAN);
 display.fill_rect(149, 3, 2, 150, ILI9488_CYAN);
 
-display.draw_image(BEAR, 342, 11, 120, 80);
+display.draw_image(CAP);
     loop {
         
     }
