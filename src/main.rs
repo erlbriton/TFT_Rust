@@ -2,6 +2,7 @@
 #![no_main]
 
 mod init;
+mod images_content;
 
 
 use defmt_rtt as _;
@@ -12,9 +13,10 @@ use embassy_stm32::rcc::{
 };
 use embassy_stm32::time::Hertz;
 use embassy_stm32::Config;
-use embassy_time::Timer;
+//use embassy_time::Timer;
 use panic_probe as _;
 use init::consts::*;
+use images_content::*;
 
 #[embassy_executor::main]
 async fn main(_spawner: Spawner) {
@@ -47,11 +49,13 @@ async fn main(_spawner: Spawner) {
     display.init_9488().await;
 
 display.fill_screen(ILI9488_BLACK);
-display.fill_rect(0, (0 + HH), 465, 2, ILI9488_CYAN);
-display.fill_rect(0, (148 + HH), 465, 2, ILI9488_CYAN);
-display.fill_rect(0, (2 + HH), 2, 148, ILI9488_CYAN);
-display.fill_rect(463, (2 + HH), 2, 148, ILI9488_CYAN);
- display.fill_rect(149, (0 + HH), 2, 150, ILI9488_CYAN);
+display.fill_rect(0, 3, 465, 2, ILI9488_CYAN);
+display.fill_rect(0, 151, 465, 2, ILI9488_CYAN);
+display.fill_rect(0, 5, 2, 148, ILI9488_CYAN);
+display.fill_rect(463, 5, 2, 148, ILI9488_CYAN);
+display.fill_rect(149, 3, 2, 150, ILI9488_CYAN);
+
+display.draw_image(BEAR, 342, 11, 120, 80);
     loop {
         
     }

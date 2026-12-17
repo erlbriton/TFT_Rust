@@ -78,10 +78,12 @@ impl<'d> outs_spi<'d> {
     }
     self.out_cs.set_high();
 }
+
     pub fn fill_screen(&mut self, color: u16){
 	        self.fill_rect(0, 0,  ILI9488_TFTWIDTH, ILI9488_TFTHEIGHT, color);
 	      }
-
+          
+ // Рисуем картинку
           pub fn draw_image(&mut self, img: &[u16], x: u16, y: u16, mut w: u16, mut h: u16) {
     // rudimentary clipping (drawChar w/big text requires this)
     if x >= ILI9488_TFTWIDTH as u16 || y >= ILI9488_TFTHEIGHT as u16 {

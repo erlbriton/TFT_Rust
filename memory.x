@@ -7,3 +7,4 @@ MEMORY
 }
 
 _stack_start = ORIGIN(RAM) + LENGTH(RAM);
+_stack_size = 0x4000;

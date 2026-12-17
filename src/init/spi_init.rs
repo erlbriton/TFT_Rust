@@ -3,7 +3,7 @@ use embassy_stm32::gpio::{Level, Output, Speed};
 use embassy_stm32::mode::Blocking;
 use embassy_stm32::peripherals::{PA5, PA7, PB0, PB1, PC4, SPI1};
 use embassy_stm32::spi::mode::Master;
-use embassy_stm32::spi::{BitOrder, Config as SpiConfig, MODE_1, Spi};
+use embassy_stm32::spi::{BitOrder, Config as SpiConfig, MODE_0, Spi};
 use embassy_stm32::time::Hertz;
 use embassy_time::Timer;
 use super::consts::*;
@@ -24,7 +24,7 @@ pub fn init_outs(
     pa7: Peri<'static, PA7>,
 ) -> outs_spi<'static> {
     let mut config = SpiConfig::default();
-    config.mode = MODE_1; // CPOL Low, CPHA 1 Edge
+    config.mode = MODE_0; // CPOL Low, CPHA 1 Edge
     config.bit_order = BitOrder::MsbFirst; // First Bit: MSB First
     config.frequency = Hertz(42_000_000); // Prescaler 2 -> 42 MHz
 
@@ -126,6 +126,6 @@ impl<'d> outs_spi<'d> {
     Timer::after_millis(120).await;
 
     self.writecommand(0x29); // Display on
-    Timer::after_millis(25).await;
+    Timer::after_millis(250).await;
     }
 }
