@@ -6,6 +6,7 @@ use embassy_stm32::spi::mode::Master;
 use embassy_stm32::spi::{BitOrder, Config as SpiConfig, MODE_1, Spi};
 use embassy_stm32::time::Hertz;
 use embassy_time::Timer;
+use crate::consts::*;
 
 pub struct outs_spi<'d> {
     pub out_rst: Output<'d>,
@@ -64,25 +65,67 @@ impl<'d> outs_spi<'d> {
         self.out_cs.set_high();
     }
 }
-
+// Инициализация дисплея
 impl<'d> outs_spi<'d> {
     pub async fn init_9488(&mut self) {
-        self.reset().await;
+    self.reset().await;
         Timer::after_millis(1000).await;
-        self.writecommand(0xE0); // Positive Gamma Control
+    self.writecommand(0xE0); // Positive Gamma Control
 
-        self.writedata(&[
+    self.writedata(&[
             0x00, 0x03, 0x03, 0x09, 0x08, 0x16, 0x0A, 0x3F, 0x78, 0x4C, 0x09, 0x0A, 0x08, 0x16,
             0x1A, 0x0F,
         ]);
 
-        self.writecommand(0xE0); // Negative Gamma Control
+    self.writecommand(0xE0); // Negative Gamma Control
 
-        self.writedata(&[
+     self.writedata(&[
     0x00, 0x16, 0x19, 0x03, 0x0F, 0x05, 0x32, 0x45, 0x46, 0x04, 0x0E, 0x0D, 0x35, 0x37,
     0x0F,
 ]);
 
-        self.writecommand(0xC0); // Power Control 1
+    self.writecommand(0xC0); // Power Control 1
+    self.writedata(&[
+            0x17, 0x15]);
+
+    self.writecommand(0xC1); // Power Control 2
+    self.writedata(&[0x41]);
+
+    self.writecommand(0xC5); // VCOM Control
+    self.writedata(&[0x00, 0x12, 0x80]);
+
+    self.writecommand(0x36); // Memory Access Control
+    self.writedata(&[0x48]); // MX, BGR
+
+    self.writecommand(0x3A); // Pixel Interface Format
+    self.writedata(&[0x66]); // 18 bit colour for SPI
+
+    self.writecommand(0xB0); // Interface Mode Control
+    self.writedata(&[0x00]);
+
+    self.writecommand(0xB1); // Frame Rate Control
+    self.writedata(&[0xA0]);
+
+    self.writecommand(0xB4); // Display Inversion Control
+    self.writedata(&[0x02]);
+
+    self.writecommand(0xB6); // Display Function Control
+    self.writedata(&[0x02, 0x02, 0x3B]);
+
+    self.writecommand(0xB7); // Entry Mode Set
+    self.writedata(&[0xC6]);
+
+    self.writecommand(0xF7); // Adjust Control 3
+    self.writedata(&[0xA9, 0x51, 0x2C, 0x82]);
+
+    self.writecommand(0x36);
+    // self.writedata(&[0xE8]); // Поворот на 180 град.
+    self.writedata(&[0x28]);
+
+    self.writecommand(0x11); // Exit Sleep
+    Timer::after_millis(120).await;
+
+    self.writecommand(0x29); // Display on
+    Timer::after_millis(25).await;
     }
 }

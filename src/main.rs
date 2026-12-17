@@ -3,6 +3,7 @@
 
 mod gpio_init;
 mod spi_init;
+mod consts;
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
