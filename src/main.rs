@@ -12,9 +12,12 @@ use embassy_stm32::rcc::{
     Sysclk,
 };
 use embassy_stm32::time::Hertz;
-//use embassy_time::Timer;
 use images_content::*;
 use init::consts::*;
+use init::timers_init::init_tim2;
+use init::timers_init::init_tim4;
+use init::timers_init::init_tim5;
+use init::uart_init::init_uart1;
 use panic_probe as _;
 
 #[embassy_executor::main]
@@ -39,11 +42,28 @@ async fn main(_spawner: Spawner) {
 
     let p = embassy_stm32::init(config);
 
-    #[allow(dead_code)]
-    let mut leds = init::gpio_init::init_leds(p.PB9, p.PC6);
+    let mut tim2 = init_tim2(p.TIM2);
+    let _ = &mut tim2;
+
+    let mut tim4 = init_tim4(p.TIM4);
+    let _ = &mut tim4;
+
+    let mut tim5 = init_tim5(p.TIM5);
+    let _ = &mut tim5;
+
+    let mut uart1 = init_uart1(p.USART1, p.PA9, p.PA10, p.DMA2_CH7, p.DMA2_CH2);
+    let _ = &mut uart1;
 
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
     let mut display = init::spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
+
+    tim2.stop();
+    tim4.stop();
+    tim5.stop();
+
+    // tim2.regs_gp32().cr1().modify(|w| w.set_cen(true));// Запуск таймера
+    // tim4.regs_gp16().cr1().modify(|w| w.set_cen(true));
+    // tim5.regs_gp32().cr1().modify(|w| w.set_cen(true));
 
     display.init_9488().await;
 
