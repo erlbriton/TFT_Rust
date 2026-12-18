@@ -55,7 +55,9 @@ display.fill_rect(0, 5, 2, 148, ILI9488_CYAN);
 display.fill_rect(463, 5, 2, 148, ILI9488_CYAN);
 display.fill_rect(149, 3, 2, 150, ILI9488_CYAN);
 
-display.draw_image(FISH);
+//display.draw_image(BEAR);
+display.draw_image_at(BEAR, 8, 35);
+
     loop {
         
     }
