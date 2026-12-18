@@ -10,3 +10,7 @@ pub mod digit_big_content;
 pub use digit_big_content::*;
 pub mod fire_content;
 pub use fire_content::*;
+pub mod imgcom_content;
+pub use imgcom_content::*;
+pub mod words_content;
+pub use words_content::*;
