@@ -133,6 +133,12 @@ impl<'d> outs_spi<'d> {
 pub fn draw_image_at(&mut self, img: &[u16], x: u16, y: u16) {
     let mut w = img[0];
     let mut h = img[1];
+//--------------------------------------------------------------------------------------------------
+defmt::info!(
+    "draw: len={} w={} h={} first4={:#x},{:#x},{:#x},{:#x} ptr={:#x}",
+    img.len(), w, h, img[0], img[1], img[2], img[3], img.as_ptr() as usize
+);
+//---------------------------------------------------------------------------------------------------------
     let pixels = &img[2..];
 
     // rudimentary clipping
@@ -150,7 +156,12 @@ pub fn draw_image_at(&mut self, img: &[u16], x: u16, y: u16) {
 
     let mut linebuff = [0u8; ILI9488_TFTWIDTH as usize * 3];
     let mut count: usize = 0;
-
+//------------------------------------------------------------------------------------------
+if (w as usize) * (h as usize) > pixels.len() {
+    defmt::error!("BAD IMAGE: len={} w={} h={} pixels={}", img.len(), w, h, pixels.len());
+    return;
+}
+    //------------------------------------------------------------------------------------
     for _ in 0..h {
         let mut pixcount: usize = 0;
         for _ in 0..w {

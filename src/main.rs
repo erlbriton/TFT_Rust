@@ -1,22 +1,21 @@
 #![no_std]
 #![no_main]
 
-mod init;
 mod images_content;
-
+mod init;
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
+use embassy_stm32::Config;
 use embassy_stm32::rcc::{
-    AHBPrescaler, APBPrescaler, Hse, HseMode, Pll, PllMul, PllPDiv, PllPreDiv, PllQDiv,
-    PllSource, Sysclk,
+    AHBPrescaler, APBPrescaler, Hse, HseMode, Pll, PllMul, PllPDiv, PllPreDiv, PllQDiv, PllSource,
+    Sysclk,
 };
 use embassy_stm32::time::Hertz;
-use embassy_stm32::Config;
 //use embassy_time::Timer;
-use panic_probe as _;
-use init::consts::*;
 use images_content::*;
+use init::consts::*;
+use panic_probe as _;
 
 #[embassy_executor::main]
 async fn main(_spawner: Spawner) {
@@ -48,17 +47,34 @@ async fn main(_spawner: Spawner) {
 
     display.init_9488().await;
 
-display.fill_screen(ILI9488_BLACK);
-display.fill_rect(0, 3, 465, 2, ILI9488_CYAN);
-display.fill_rect(0, 151, 465, 2, ILI9488_CYAN);
-display.fill_rect(0, 5, 2, 148, ILI9488_CYAN);
-display.fill_rect(463, 5, 2, 148, ILI9488_CYAN);
-display.fill_rect(149, 3, 2, 150, ILI9488_CYAN);
+    display.fill_screen(ILI9488_BLACK);
+    display.fill_rect(0, 3, 465, 2, ILI9488_CYAN);
+    display.fill_rect(0, 151, 465, 2, ILI9488_CYAN);
+    display.fill_rect(0, 5, 2, 148, ILI9488_CYAN);
+    display.fill_rect(463, 5, 2, 148, ILI9488_CYAN);
+    display.fill_rect(149, 3, 2, 150, ILI9488_CYAN);
 
-//display.draw_image(BEAR);
-display.draw_image_at(BEAR, 8, 35);
+    display.draw_image_at(BARBECUE, 426, 9);
+    display.draw_image_at(TERMOMETR, 300, 9);
+    display.draw_image_at(REGULATOR, 290, 110);
 
-    loop {
-        
-    }
+    display.draw_image_at(ZERO_GREEN, 342, 11); //Текущая
+    display.draw_image_at(ZERO_GREEN, 360, 11); //темпера
+    display.draw_image_at(ZERO_GREEN, 378, 11); //тура
+
+    display.draw_image_at(ZERO_GREEN, 342, 111); //Установленная
+    display.draw_image_at(ZERO_GREEN, 360, 111); //темпера
+    display.draw_image_at(ZERO_GREEN, 378, 111); //тура
+
+    display.draw_image_at(ZERO_WHITE, 318, 56); //Время
+    display.draw_image_at(ZERO_WHITE, 340, 56); //--||--
+    display.draw_image_at(ZERO_WHITE, 375, 56); //--||--
+    display.draw_image_at(ZERO_WHITE, 397, 56); //--||--
+
+    display.draw_image_at(DOTS, 365, 66);
+
+    display.draw_image_at(GRAD_C, 402, 11);
+    display.draw_image_at(GRAD_C, 402, 111);
+
+    loop {}
 }
