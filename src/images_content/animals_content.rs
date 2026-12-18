@@ -14,3 +14,7 @@ pub mod pig;
 pub use pig::PIG;
 pub mod rabbit;
 pub use rabbit::RABBIT;
+pub mod tea;
+pub use tea::TEA;
+pub mod termo;
+pub use termo::TERMO;
