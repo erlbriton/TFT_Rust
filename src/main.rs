@@ -3,6 +3,7 @@
 
 mod images_content;
 mod init;
+mod uart_rx;
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
@@ -17,11 +18,12 @@ use init::consts::*;
 use init::timers_init::init_tim2;
 use init::timers_init::init_tim4;
 use init::timers_init::init_tim5;
-use init::uart_init::init_uart1;
+use init::uart_init::init_uart1_rx;
 use panic_probe as _;
+use uart_rx::{PACKET_SIZE, take_valid_packet, uart1_rx_task};
 
 #[embassy_executor::main]
-async fn main(_spawner: Spawner) {
+async fn main(spawner: Spawner) {
     let mut config = Config::default();
     config.rcc.hse = Some(Hse {
         freq: Hertz(8_000_000),
@@ -51,19 +53,16 @@ async fn main(_spawner: Spawner) {
     let mut tim5 = init_tim5(p.TIM5);
     let _ = &mut tim5;
 
-    let mut uart1 = init_uart1(p.USART1, p.PA9, p.PA10, p.DMA2_CH7, p.DMA2_CH2);
-    let _ = &mut uart1;
+    let uart1_rx = init_uart1_rx(p.USART1, p.PA10, p.DMA2_CH2);
+    spawner.spawn(uart1_rx_task(uart1_rx).unwrap());
 
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
     let mut display = init::spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
 
     tim2.stop();
-    tim4.stop();
+    tim2.enable_update_interrupt(false);
     tim5.stop();
-
-    // tim2.regs_gp32().cr1().modify(|w| w.set_cen(true));// Запуск таймера
-    // tim4.regs_gp16().cr1().modify(|w| w.set_cen(true));
-    // tim5.regs_gp32().cr1().modify(|w| w.set_cen(true));
+    tim5.enable_update_interrupt(false);
 
     display.init_9488().await;
 
@@ -96,5 +95,13 @@ async fn main(_spawner: Spawner) {
     display.draw_image_at(GRAD_C, 402, 11);
     display.draw_image_at(GRAD_C, 402, 111);
 
-    loop {}
+    let mut packet = [0u8; PACKET_SIZE];
+
+    loop {
+        if take_valid_packet(&mut packet) {
+            // Разбор полей из packet[1..20] и вызов отрисовки
+        }
+    }
 }
+
+
