@@ -1,0 +1,35 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "probe-rs-debug",
+            "request": "launch",
+            "name": "Debug STM32 (probe-rs)",
+            "cwd": "${workspaceFolder}",
+            "chip": "STM32F405RGTx",
+            "connectUnderReset": false,
+            "flashingConfig": {
+                "flashingEnabled": true,
+                "haltAfterReset": false
+            },
+            "coreConfigs": [
+                {
+                    "coreIndex": 0,
+                    "programBinary": "${workspaceFolder}/target/thumbv7em-none-eabi/debug/STM32F405RG_Rust",
+                    "svdFile": "${workspaceFolder}/.vscode/STM32F405.svd",
+                    "rttEnabled": true,
+                    "rttChannelFormats": [
+                        {
+                            "channelNumber": 0,
+                            "dataFormat": "Defmt",
+                            "showTimestamps": true
+                        }
+                    ]
+                }
+            ],
+            "env": {
+                "DEFMT_LOG": "info"
+            }
+        }
+    ]
+}

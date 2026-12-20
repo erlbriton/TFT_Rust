@@ -13,7 +13,9 @@
 Thumbs.db
 
 # Файлы IDE
-.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/STM32F405.svd
 .idea/
 *.iml
 
