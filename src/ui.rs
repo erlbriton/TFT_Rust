@@ -21,6 +21,8 @@ pub struct UiState {
     pub new_tmp_plt2: u8,
     pub new_mode_2: u8, //Рамка вокруг часов
     pub error: u8,
+    pub last_force_state: u8,
+    pub last_drawn_error: u8,
 }
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
@@ -28,20 +30,22 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_dec_min = packet[2];
     state.new_one_h = packet[3];
     state.new_dec_h = packet[4];
-    state.new_temp1 = packet[4];
-    state.new_temp2 = packet[4];
-    state.new_temp3 = packet[4];
-    state.new_tempset1 = packet[4];
-    state.new_tempset2 = packet[4];
-    state.new_tempset3 = packet[4];
-    state.new_set = packet[4];
-    state.new_watch = packet[4];
-    state.new_fire = packet[4];
-    state.new_fire_90 = packet[4];
-    state.new_fire_180 = packet[4];
-    state.new_tmp_plt1 = packet[4];
-    state.new_tmp_plt2 = packet[4];
-    state.error = packet[4];
+    state.new_temp1 = packet[5];
+    state.new_temp2 = packet[6];
+    state.new_temp3 = packet[7];
+    state.new_tempset1 = packet[8];
+    state.new_tempset2 = packet[9];
+    state.new_tempset3 = packet[10];
+    state.new_set = packet[11];
+    state.new_watch = packet[12];
+    state.new_fire = packet[13];
+    state.new_fire_90 = packet[14];
+    state.new_fire_180 = packet[15];
+    state.new_tmp_plt1 = packet[16];
+    state.new_tmp_plt2 = packet[17];
+    state.new_mode_2 = packet[18];
+    state.error = packet[19];
+
 
     // =====================================================================
     // 🎯 БЛОК ЗАЩИТЫ ОТ ПОМЕХ (Ограничиваем все индексы массивов)
@@ -87,5 +91,5 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
         state.new_dec_h = 0; // Часов не может быть больше 23
     }
 
-    
+
 }
