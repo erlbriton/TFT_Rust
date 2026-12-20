@@ -99,6 +99,7 @@ async fn main(spawner: Spawner) {
 
     let mut state = ui::UiState::default();
     state.last_drawn_error = 255;
+    
 
     loop {
         if take_valid_packet(&mut packet) {

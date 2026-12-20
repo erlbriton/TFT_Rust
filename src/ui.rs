@@ -1,6 +1,7 @@
+use crate::images_content::*;
+use crate::init::consts::*;
 use crate::init::spi_init::outs_spi;
 use embassy_time::Instant;
-use crate::init::consts::*;
 
 #[derive(Default)]
 pub struct UiState {
@@ -26,6 +27,11 @@ pub struct UiState {
     pub last_force_state: u8, // Храним предыдущее состояние (0-норма, 1-ошибка)
     pub last_drawn_error: u8, // Храним, что нарисовали в прошлый раз
 }
+
+static DIGIT_WHITE: [&[u16]; 10] = [
+    ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
+    NINE_BIG,
+];
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
     state.new_one_min = packet[1];
@@ -98,23 +104,22 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     if state.error >= 4 && state.error <= 7 {
         // Фатальные ошибки - показываем всегда
         force_error_screen = true;
+    } else if state.error >= 1 && state.error <= 3 {
+        // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
+        // Каждую минуту (с 0 по 60 сек) - норма, с 60 по 90 сек - ошибка
+        if ((sec % 10) >= 5) {
+            force_error_screen = true;
+        }
     }
-else if state.error >= 1 && state.error <= 3 {
-	        // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
-	        // Каждую минуту (с 0 по 60 сек) - норма, с 60 по 90 сек - ошибка
-	        if ((sec % 10) >= 5) {
-	            force_error_screen = true;
-	        }
-	    }
 
- // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
-	        // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
-	        if (state.last_force_state == 1 && force_error_screen == false) {
-	            display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
-	            screen_first();     // Рисуем сетку, рамки и статику основного экрана
-	            var_off = 0;        // Сбрасываем флаг Off, чтобы всё отрисовалось заново
-	            last_drawn_error = 255; //сбрасываем флаг отрисовки ошибки
-	            old_watch = 255; // Принуждаем систему обновить точки часов
-	        }
-	        last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
+    // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
+    // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
+    if (state.last_force_state == 1 && force_error_screen == false) {
+        display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
+        screen_first(); // Рисуем сетку, рамки и статику основного экрана
+        var_off = 0; // Сбрасываем флаг Off, чтобы всё отрисовалось заново
+        last_drawn_error = 255; //сбрасываем флаг отрисовки ошибки
+        old_watch = 255; // Принуждаем систему обновить точки часов
+    }
+    last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
 }
