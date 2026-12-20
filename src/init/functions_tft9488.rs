@@ -1,5 +1,7 @@
 use super::consts::*;
 use super::spi_init::outs_spi;
+use crate::images_content::*;
+use crate::ui::*;
 
 impl<'d> outs_spi<'d> {
     pub fn set_addr_window(&mut self, x0: u16, y0: u16, x1: u16, y1: u16) {
@@ -179,6 +181,34 @@ if (w as usize) * (h as usize) > pixels.len() {
             self.writedata(&[linebuff[b]]);
         }
     }
+}
+
+pub fn screen_first(&mut self){ //Начальный экран
+	self.fill_screen( ILI9488_BLACK);
+	self.fill_rect(0, 3, 465, 2, ILI9488_CYAN); //горизонт
+	self.fill_rect(0, 151, 465, 2, ILI9488_CYAN); //горизонт
+	self.fill_rect(0, 5, 2, 148, ILI9488_CYAN); //вертикаль
+	self.fill_rect(463, 5, 2, 148, ILI9488_CYAN); //вертикаль
+	self.fill_rect(149, 3, 2, 150, ILI9488_CYAN); //вертикаль
+
+	self.draw_image_at(DOTS, 365, 66); //Точки между часами и минутами
+	self.draw_image_at(TERMOMETR, 300, 9);
+	self.draw_image_at(GRAD_C, 402, 11); //
+	self.draw_image_at(GRAD_C, 402, 111); //
+	self.draw_image_at(REGULATOR, 290, 110);
+	self.draw_image_at(BARBECUE, 430, 9);
+	self.draw_image_at(COOLER_0, 200, 73);
+
+	self.draw_image_at(state.new_one_min, 397, 56);//Изменяем единицы минут
+	self.draw_image_at(ptr_digitwhite[new_dec_min], dec_min_plc);//Изменяем десятки минут
+	self.draw_image_at(ptr_digitwhite[new_one_h], one_h_plc);    //Изменяем единицы часов
+	self.draw_image_at(ptr_digitwhite[new_dec_h], dec_h_plc);    //Изменяем десятки часов
+	self.draw_image_at(ptr_digitgreen[new_temp1], temp1_plc);    //Текущая температура единицы
+	self.draw_image_at(ptr_digitgreen[new_temp2], temp2_plc);    //Текущая температура десятки
+	self.draw_image_at(ptr_digitgreen[new_temp3], temp3_plc);    //Текущая температура сотни
+	self.draw_image_at(ptr_digitgreen[new_tempset1], tempset1_plc); //Установленная температура единицы
+	self.draw_image_at(ptr_digitgreen[new_tempset2], tempset2_plc); //Установленная температура десятки
+	self.draw_image_at(ptr_digitgreen[new_tempset3], tempset3_plc); //Установленная температура сотни
 }
 
 }

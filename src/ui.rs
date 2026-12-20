@@ -1,4 +1,6 @@
 use crate::init::spi_init::outs_spi;
+use embassy_time::Instant;
+use crate::init::consts::*;
 
 #[derive(Default)]
 pub struct UiState {
@@ -21,8 +23,8 @@ pub struct UiState {
     pub new_tmp_plt2: u8,
     pub new_mode_2: u8, //Рамка вокруг часов
     pub error: u8,
-    pub last_force_state: u8,
-    pub last_drawn_error: u8,
+    pub last_force_state: u8, // Храним предыдущее состояние (0-норма, 1-ошибка)
+    pub last_drawn_error: u8, // Храним, что нарисовали в прошлый раз
 }
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
@@ -46,6 +48,8 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_mode_2 = packet[18];
     state.error = packet[19];
 
+    let mut force_error_screen: bool = false;
+    let mut sec = embassy_time::Instant::now().as_secs(); // получаем секунды
 
     // =====================================================================
     // 🎯 БЛОК ЗАЩИТЫ ОТ ПОМЕХ (Ограничиваем все индексы массивов)
@@ -91,5 +95,26 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
         state.new_dec_h = 0; // Часов не может быть больше 23
     }
 
+    if state.error >= 4 && state.error <= 7 {
+        // Фатальные ошибки - показываем всегда
+        force_error_screen = true;
+    }
+else if state.error >= 1 && state.error <= 3 {
+	        // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
+	        // Каждую минуту (с 0 по 60 сек) - норма, с 60 по 90 сек - ошибка
+	        if ((sec % 10) >= 5) {
+	            force_error_screen = true;
+	        }
+	    }
 
+ // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
+	        // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
+	        if (state.last_force_state == 1 && force_error_screen == false) {
+	            display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
+	            screen_first();     // Рисуем сетку, рамки и статику основного экрана
+	            var_off = 0;        // Сбрасываем флаг Off, чтобы всё отрисовалось заново
+	            last_drawn_error = 255; //сбрасываем флаг отрисовки ошибки
+	            old_watch = 255; // Принуждаем систему обновить точки часов
+	        }
+	        last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
 }
