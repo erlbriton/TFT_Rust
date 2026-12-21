@@ -28,6 +28,17 @@ pub struct UiState {
     pub last_drawn_error: u8, // Храним, что нарисовали в прошлый раз
 }
 
+static ANIMALS: [&[u16]; 11] = [
+    CONVEKCIA, COW, TEA, TERMO, LAMB, HEN, PIG, RABBIT, FISH, CAP, BEAR,
+];
+
+static COOLER: [&[u16]; 2] = [COOLER_0, COOLER_180];
+
+static DIGIT_BIG: [&[u16]; 10] = [
+    ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
+    NINE_BIG,
+];
+
 static DIGIT_WHITE: [&[u16]; 10] = [
     ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
     NINE_BIG,
