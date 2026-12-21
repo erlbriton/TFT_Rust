@@ -16,13 +16,13 @@ pub struct UiState {
     pub new_tempset2: u8,
     pub new_tempset3: u8,
     pub new_set: u8,
-    pub new_watch: u8, //Точки в часах
-    pub new_fire: u8,
-    pub new_fire_90: u8,
-    pub new_fire_180: u8,
+    pub new_watch: bool, //Точки в часах
+    pub new_fire: bool,
+    pub new_fire_90: bool,
+    pub new_fire_180: bool,
     pub new_tmp_plt1: u8,
     pub new_tmp_plt2: u8,
-    pub new_mode_2: u8, //Рамка вокруг часов
+    pub new_mode_2: bool, //Рамка вокруг часов
     pub error: u8,
     pub last_force_state: u8, // Храним предыдущее состояние (0-норма, 1-ошибка)
     pub last_drawn_error: u8, // Храним, что нарисовали в прошлый раз
@@ -39,9 +39,30 @@ static DIGIT_BIG: [&[u16]; 10] = [
     NINE_BIG,
 ];
 
-static DIGIT_WHITE: [&[u16]; 10] = [
+pub static DIGIT_GREEN: [&[u16]; 11] = [
+    ZERO_GREEN,
+    ONE_GREEN,
+    TWO_GREEN,
+    THREE_GREEN,
+    FOUR_GREEN,
+    FIVE_GREEN,
+    SIX_GREEN,
+    SEVEN_GREEN,
+    EIGHT_GREEN,
+    NINE_GREEN,
+    TMP_OFF,
+];
+
+pub static DIGIT_WHITE: [&[u16]; 10] = [
     ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
     NINE_BIG,
+];
+
+pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
+pub static FIRE90: [&[u16]; 2] = [FIRE90_OFF, FIRE_90];
+pub static FIRE180: [&[u16]; 2] = [FIRE0_OFF, FIRE_180];
+pub static WORDS: [&[u16]; 11] = [
+    BEAR, PRED, SUSHCA, USTANOVKA, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET,
 ];
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
@@ -56,13 +77,13 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_tempset2 = packet[9];
     state.new_tempset3 = packet[10];
     state.new_set = packet[11];
-    state.new_watch = packet[12];
-    state.new_fire = packet[13];
-    state.new_fire_90 = packet[14];
-    state.new_fire_180 = packet[15];
+    state.new_watch = packet[12] != 0;
+    state.new_fire = packet[13] != 0;
+    state.new_fire_90 = packet[14] != 0;
+    state.new_fire_180 = packet[15] != 0;
     state.new_tmp_plt1 = packet[16];
     state.new_tmp_plt2 = packet[17];
-    state.new_mode_2 = packet[18];
+    state.new_mode_2 = packet[18] != 0;
     state.error = packet[19];
 
     let mut force_error_screen: bool = false;
@@ -125,9 +146,9 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
 
     // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
     // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
-    if (state.last_force_state == 1 && force_error_screen == false) {
+    if state.last_force_state == 1 && force_error_screen == false {
         display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
-        screen_first(); // Рисуем сетку, рамки и статику основного экрана
+        display.screen_first(state); // Рисуем сетку, рамки и статику основного экрана
         var_off = 0; // Сбрасываем флаг Off, чтобы всё отрисовалось заново
         last_drawn_error = 255; //сбрасываем флаг отрисовки ошибки
         old_watch = 255; // Принуждаем систему обновить точки часов

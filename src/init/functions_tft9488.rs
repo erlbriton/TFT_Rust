@@ -2,6 +2,7 @@ use super::consts::*;
 use super::spi_init::outs_spi;
 use crate::images_content::*;
 use crate::ui::*;
+use crate::ui::UiState;
 
 impl<'d> outs_spi<'d> {
     pub fn set_addr_window(&mut self, x0: u16, y0: u16, x1: u16, y1: u16) {
@@ -131,6 +132,11 @@ impl<'d> outs_spi<'d> {
     }
 }
 //-------------------------------------------------------------------------------------------------
+
+pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
+    self.draw_image_at(img, pos.x, pos.y);
+}
+
 // Рисуем картинку с координатами
 pub fn draw_image_at(&mut self, img: &[u16], x: u16, y: u16) {
     let mut w = img[0];
@@ -183,7 +189,7 @@ if (w as usize) * (h as usize) > pixels.len() {
     }
 }
 
-pub fn screen_first(&mut self){ //Начальный экран
+pub fn screen_first(&mut self, state: &UiState){ //Начальный экран
 	self.fill_screen( ILI9488_BLACK);
 	self.fill_rect(0, 3, 465, 2, ILI9488_CYAN); //горизонт
 	self.fill_rect(0, 151, 465, 2, ILI9488_CYAN); //горизонт
@@ -199,16 +205,34 @@ pub fn screen_first(&mut self){ //Начальный экран
 	self.draw_image_at(BARBECUE, 430, 9);
 	self.draw_image_at(COOLER_0, 200, 73);
 
-	self.draw_image_at(state.new_one_min, 397, 56);//Изменяем единицы минут
-	self.draw_image_at(ptr_digitwhite[new_dec_min], dec_min_plc);//Изменяем десятки минут
-	self.draw_image_at(ptr_digitwhite[new_one_h], one_h_plc);    //Изменяем единицы часов
-	self.draw_image_at(ptr_digitwhite[new_dec_h], dec_h_plc);    //Изменяем десятки часов
-	self.draw_image_at(ptr_digitgreen[new_temp1], temp1_plc);    //Текущая температура единицы
-	self.draw_image_at(ptr_digitgreen[new_temp2], temp2_plc);    //Текущая температура десятки
-	self.draw_image_at(ptr_digitgreen[new_temp3], temp3_plc);    //Текущая температура сотни
-	self.draw_image_at(ptr_digitgreen[new_tempset1], tempset1_plc); //Установленная температура единицы
-	self.draw_image_at(ptr_digitgreen[new_tempset2], tempset2_plc); //Установленная температура десятки
-	self.draw_image_at(ptr_digitgreen[new_tempset3], tempset3_plc); //Установленная температура сотни
+	self.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE);//Изменяем единицы минут
+	self.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], ONE_MIN_PLACE);//Изменяем десятки минут
+	self.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_MIN_PLACE);//Изменяем единицы часов
+	self.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], ONE_MIN_PLACE);//Изменяем десятки часов
+	self.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);//Текущая температура единицы
+	self.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);//Текущая температура десятки
+	self.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);    //Текущая температура сотни
+	self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_CURR_HUNDRED_PLACE); //Установленная температура единицы
+	self.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE); //Установленная температура десятки
+	self.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE); //Установленная температура сотни
 }
 
 }
+//-----------------------------Делаем подобие #define------------------------------------------------------------
+#[derive(Clone, Copy)]
+ struct Pos {
+     x: u16,
+     y: u16,
+}
+
+ const ONE_MIN_PLACE: Pos = Pos { x: 397, y: 56 };// Позиция единиц минут
+ const DEC_MIN_PLACE: Pos = Pos { x: 375, y: 56 };// Позиция десятков минут
+ const ONE_H_PLACE: Pos = Pos { x: 340, y: 56 };// Позиция единиц часов
+ const DEC_H_PLACE: Pos = Pos { x: 318, y: 56 };// Позиция десятков часов
+ const TEMP_CURR_ONE_PLACE: Pos = Pos { x: 378, y: 11 };// Позиция единиц текущей температуры
+ const TEMP_CURR_TEN_PLACE: Pos = Pos { x: 360, y: 11 };// Позиция десяток текущей температуры
+ const TEMP_CURR_HUNDRED_PLACE: Pos = Pos { x: 342, y: 11 };// Позиция сотен текущей температуры
+ const TEMP_SET_ONE_PLACE: Pos = Pos { x: 378, y: 111 };// Позиция единиц установленной температуры
+ const TEMP_SET_TEN_PLACE: Pos = Pos { x: 360, y: 111 };// Позиция десятков установленной температуры
+ const TEMP_SET_HUNDRED_PLACE: Pos = Pos { x: 342, y: 111 };// Позиция сотен установленной температуры
+ //---------------------------------------------------------------------------------------------------------------

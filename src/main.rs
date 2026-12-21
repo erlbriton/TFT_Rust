@@ -84,7 +84,7 @@ async fn main(spawner: Spawner) {
     display.draw_image_at(ZERO_GREEN, 342, 111); //Установленная
     display.draw_image_at(ZERO_GREEN, 360, 111); //темпера
     display.draw_image_at(ZERO_GREEN, 378, 111); //тура
-
+    
     display.draw_image_at(ZERO_WHITE, 318, 56); //Время
     display.draw_image_at(ZERO_WHITE, 340, 56); //--||--
     display.draw_image_at(ZERO_WHITE, 375, 56); //--||--
