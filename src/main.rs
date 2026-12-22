@@ -98,7 +98,6 @@ async fn main(spawner: Spawner) {
     let mut packet = [0u8; PACKET_SIZE];
 
     let mut state = ui::UiState::default();
-    state.last_drawn_error = 255;
     
 
     loop {

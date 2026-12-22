@@ -24,17 +24,19 @@ pub struct UiState {
     pub new_tmp_plt2: u8,
     pub new_mode_2: bool, //Рамка вокруг часов
     pub error: u8,
-    pub last_force_state: u8, // Храним предыдущее состояние (0-норма, 1-ошибка)
-    pub last_drawn_error: u8, // Храним, что нарисовали в прошлый раз
+    pub last_force_state: bool, // Храним предыдущее состояние (0-норма, 1-ошибка)
+    pub last_drawn_error: Option<u8>, // Храним, что нарисовали в прошлый раз
+    pub var_off: bool,
+    pub old_watch: Option<bool>, 
 }
 
-static ANIMALS: [&[u16]; 11] = [
+pub static ANIMALS: [&[u16]; 11] = [
     CONVEKCIA, COW, TEA, TERMO, LAMB, HEN, PIG, RABBIT, FISH, CAP, BEAR,
 ];
 
-static COOLER: [&[u16]; 2] = [COOLER_0, COOLER_180];
+pub static COOLER: [&[u16]; 2] = [COOLER_0, COOLER_180];
 
-static DIGIT_BIG: [&[u16]; 10] = [
+pub static DIGIT_BIG: [&[u16]; 10] = [
     ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
     NINE_BIG,
 ];
@@ -54,8 +56,8 @@ pub static DIGIT_GREEN: [&[u16]; 11] = [
 ];
 
 pub static DIGIT_WHITE: [&[u16]; 10] = [
-    ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
-    NINE_BIG,
+    ZERO_WHITE, ONE_WHITE, TWO_WHITE, THREE_WHITE, FOUR_WHITE, FIVE_WHITE, SIX_WHITE, SEVEN_WHITE, EIGHT_WHITE,
+    NINE_WHITE,
 ];
 
 pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
@@ -78,7 +80,7 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_tempset3 = packet[10];
     state.new_set = packet[11];
     state.new_watch = packet[12] != 0;
-    state.new_fire = packet[13] != 0;
+    state.new_fire = packet[13] != 1;
     state.new_fire_90 = packet[14] != 0;
     state.new_fire_180 = packet[15] != 0;
     state.new_tmp_plt1 = packet[16];
@@ -86,15 +88,14 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_mode_2 = packet[18] != 0;
     state.error = packet[19];
 
-    let mut force_error_screen: bool = false;
-    let mut sec = embassy_time::Instant::now().as_secs(); // получаем секунды
+    let sec = embassy_time::Instant::now().as_secs(); // получаем секунды
 
     // =====================================================================
     // 🎯 БЛОК ЗАЩИТЫ ОТ ПОМЕХ (Ограничиваем все индексы массивов)
     // =====================================================================
     if state.error > 7 {
         state.error = 0
-    }; // В массиве error_msgs всего 8 элементов (0-7) 
+    } // В массиве error_msgs всего 8 элементов (0-7) 
     if state.new_set > 10 {
         state.new_set = 0
     }; // В массивах картинок 11 элементов (0-10)
@@ -133,10 +134,11 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
         state.new_dec_h = 0; // Часов не может быть больше 23
     }
 
-    if state.error >= 4 && state.error <= 7 {
+let mut force_error_screen = false;
+    if (4..=7).contains(&state.error) { 
         // Фатальные ошибки - показываем всегда
         force_error_screen = true;
-    } else if state.error >= 1 && state.error <= 3 {
+    } else if (1..=3).contains(&state.error) {
         // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
         // Каждую минуту (с 0 по 60 сек) - норма, с 60 по 90 сек - ошибка
         if ((sec % 10) >= 5) {
@@ -146,12 +148,12 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
 
     // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
     // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
-    if state.last_force_state == 1 && force_error_screen == false {
+    if state.last_force_state  && !force_error_screen {
         display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
         display.screen_first(state); // Рисуем сетку, рамки и статику основного экрана
-        var_off = 0; // Сбрасываем флаг Off, чтобы всё отрисовалось заново
-        last_drawn_error = 255; //сбрасываем флаг отрисовки ошибки
-        old_watch = 255; // Принуждаем систему обновить точки часов
+        state.var_off = false; // Сбрасываем флаг Off, чтобы всё отрисовалось заново
+        state.last_drawn_error = None;//сбрасываем флаг отрисовки ошибки
+        state.old_watch = None; // Принуждаем систему обновить точки часов
     }
-    last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
+    state.last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
 }
