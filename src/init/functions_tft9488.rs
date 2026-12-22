@@ -220,19 +220,22 @@ pub fn screen_first(&mut self, state: &UiState){ //Начальный экран
 }
 //-----------------------------Делаем подобие #define------------------------------------------------------------
 #[derive(Clone, Copy)]
- struct Pos {
+ pub struct Pos {
      x: u16,
      y: u16,
 }
 
- const ONE_MIN_PLACE: Pos = Pos { x: 397, y: 56 };// Позиция единиц минут
- const DEC_MIN_PLACE: Pos = Pos { x: 375, y: 56 };// Позиция десятков минут
- const ONE_H_PLACE: Pos = Pos { x: 340, y: 56 };// Позиция единиц часов
- const DEC_H_PLACE: Pos = Pos { x: 318, y: 56 };// Позиция десятков часов
- const TEMP_CURR_ONE_PLACE: Pos = Pos { x: 378, y: 11 };// Позиция единиц текущей температуры
- const TEMP_CURR_TEN_PLACE: Pos = Pos { x: 360, y: 11 };// Позиция десяток текущей температуры
- const TEMP_CURR_HUNDRED_PLACE: Pos = Pos { x: 342, y: 11 };// Позиция сотен текущей температуры
- const TEMP_SET_ONE_PLACE: Pos = Pos { x: 378, y: 111 };// Позиция единиц установленной температуры
- const TEMP_SET_TEN_PLACE: Pos = Pos { x: 360, y: 111 };// Позиция десятков установленной температуры
- const TEMP_SET_HUNDRED_PLACE: Pos = Pos { x: 342, y: 111 };// Позиция сотен установленной температуры
+ pub const ONE_MIN_PLACE: Pos = Pos { x: 397, y: 56 };// Позиция единиц минут
+ pub const DEC_MIN_PLACE: Pos = Pos { x: 375, y: 56 };// Позиция десятков минут
+ pub const ONE_H_PLACE: Pos = Pos { x: 340, y: 56 };// Позиция единиц часов
+ pub const DEC_H_PLACE: Pos = Pos { x: 318, y: 56 };// Позиция десятков часов
+ pub const TEMP_CURR_ONE_PLACE: Pos = Pos { x: 378, y: 11 };// Позиция единиц текущей температуры
+ pub const TEMP_CURR_TEN_PLACE: Pos = Pos { x: 360, y: 11 };// Позиция десяток текущей температуры
+ pub const TEMP_CURR_HUNDRED_PLACE: Pos = Pos { x: 342, y: 11 };// Позиция сотен текущей температуры
+ pub const TEMP_SET_ONE_PLACE: Pos = Pos { x: 378, y: 111 };// Позиция единиц установленной температуры
+ pub const TEMP_SET_TEN_PLACE: Pos = Pos { x: 360, y: 111 };// Позиция десятков установленной температуры
+ pub const TEMP_SET_HUNDRED_PLACE: Pos = Pos { x: 342, y: 111 };// Позиция сотен установленной температуры
+ pub const ANIMAL_PLACE: Pos = Pos {x: 8, y: 35};// Позиция животного
+ pub const WORD_PLACE: Pos = Pos {x: 170, y: 11};// Позиция слова
+
  //---------------------------------------------------------------------------------------------------------------

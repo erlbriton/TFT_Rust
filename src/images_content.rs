@@ -14,3 +14,5 @@ pub mod imgcom_content;
 pub use imgcom_content::*;
 pub mod words_content;
 pub use words_content::*;
+pub mod error_images;
+pub use error_images::*;

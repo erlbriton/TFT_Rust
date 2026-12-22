@@ -2,6 +2,7 @@ use crate::images_content::*;
 use crate::init::consts::*;
 use crate::init::spi_init::outs_spi;
 use embassy_time::Instant;
+use crate::init::functions_tft9488::*;
 
 #[derive(Default)]
 pub struct UiState {
@@ -95,7 +96,7 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     // =====================================================================
     if state.error > 7 {
         state.error = 0
-    } // В массиве error_msgs всего 8 элементов (0-7) 
+    } // В массиве ERROR_MESSAGES всего 8 элементов (0-7) 
     if state.new_set > 10 {
         state.new_set = 0
     }; // В массивах картинок 11 элементов (0-10)
@@ -134,7 +135,8 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
         state.new_dec_h = 0; // Часов не может быть больше 23
     }
 
-let mut force_error_screen = false;
+let mut force_error_screen: bool = false;
+let mut pass_start_tim2: bool = false;
     if (4..=7).contains(&state.error) { 
         // Фатальные ошибки - показываем всегда
         force_error_screen = true;
@@ -156,4 +158,41 @@ let mut force_error_screen = false;
         state.old_watch = None; // Принуждаем систему обновить точки часов
     }
     state.last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
+
+
+// 2. Основная развилка отрисовки
+	if state.error == 0 || !force_error_screen {
+	if state.new_set > 10 {
+	        return;} // Игнорируем некорректный пакет.
+	if state.new_set != 0{      //Если новый 11 член массива массива не равен "0"
+		pass_start_tim2 = false;
+		if state.var_off { //Если быстро крутили и повар не стерся
+			display.screen_first(state); //Рисуем начальный экран режимов
+			state.var_off = false; //обнуляем флаг режима Off   cooler_0
+		}
+    }
+}
+
+//------------------------ Картинка и слово -----------------------------------------------------------------------------------------
+
+display.draw_image_pos(ANIMALS[state.new_set as usize], ANIMAL_PLACE);// Изменяем картинку режима приготовления
+display.draw_image_pos(WORDS[state.new_set as usize], WORD_PLACE);// Изменяем слово режима приготовления
+
+//------------------------------ Часы -----------------------------------------------------------------------------------------------
+display.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE);// Изменяем единицы минут
+display.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE);// Изменяем десятки минут
+display.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE);// Изменяем единицы часов
+display.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE);// Изменяем десятки часов
+
+//--------------------------- Текущая температура ------------------------------------------------------------------------------------
+
+display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);// Изменяем единицы текущей температуры
+display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);// Изменяем десятки текущей температуры
+display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);// Изменяем сотни текущей температуры
+
+//--------------------------- Установленная температура ------------------------------------------------------------------------------
+display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);// Изменяем единицы установленной температуры
+display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);// Изменяем десятки установленной температуры
+display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);// Изменяем сотни установленной температуры
+
 }
