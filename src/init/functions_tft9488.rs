@@ -86,7 +86,7 @@ impl<'d> outs_spi<'d> {
 	        self.fill_rect(0, 0,  ILI9488_TFTWIDTH, ILI9488_TFTHEIGHT, color);
 	      }
   //----------------------------------------------------------------------------------------------------------        
- // Рисуем картинку
+ // Рисуем картинку. Размеры картинки и координаты зашиты в первые четыре значения массива.
          pub fn draw_image(&mut self, img: &[u16]) {
     // Извлекаем координаты и размеры из начала массива
     let mut x = img[0];
@@ -131,13 +131,8 @@ impl<'d> outs_spi<'d> {
         }
     }
 }
-//-------------------------------------------------------------------------------------------------
 
-pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
-    self.draw_image_at(img, pos.x, pos.y);
-}
-
-// Рисуем картинку с координатами
+// Рисуем картинку с координатами. Размеры зашиты в первые два члена массива.
 pub fn draw_image_at(&mut self, img: &[u16], x: u16, y: u16) {
     let mut w = img[0];
     let mut h = img[1];
@@ -189,6 +184,7 @@ if (w as usize) * (h as usize) > pixels.len() {
     }
 }
 
+// ----------------- Начальный экран ----------------------------------------
 pub fn screen_first(&mut self, state: &UiState){ //Начальный экран
 	self.fill_screen( ILI9488_BLACK);
 	self.fill_rect(0, 3, 465, 2, ILI9488_CYAN); //горизонт
@@ -215,6 +211,25 @@ pub fn screen_first(&mut self, state: &UiState){ //Начальный экран
 	self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_CURR_HUNDRED_PLACE); //Установленная температура единицы
 	self.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE); //Установленная температура десятки
 	self.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE); //Установленная температура сотни
+}
+
+// ---------------Включаем точки на часах---------------
+pub fn count_watch((&mut self, new_watch) {
+	if (new_watch == 1){
+		HAL_TIM_Base_Start_IT(&htim4); //Если пришла команда "пуск режима" - включаем мигание
+	}
+	else//Если пришла команда "стоп режима" -
+			{
+		HAL_TIM_Base_Stop_IT(&htim4);//отключаем мигание
+		__HAL_TIM_CLEAR_IT(&htim4, TIM_IT_UPDATE);
+		is_dots_mode = 0;
+		drawImage(dots, 365, (63 + hh), 5, 25);//показываем немигающие точки
+	}
+}
+
+// Функция для работы подобия #define
+pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
+    self.draw_image_at(img, pos.x, pos.y);
 }
 
 }

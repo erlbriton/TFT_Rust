@@ -195,4 +195,10 @@ display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PL
 display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);// Изменяем десятки установленной температуры
 display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);// Изменяем сотни установленной температуры
 
+//---------------- Включаем или выключаем точки в часах --------------------------------
+		if state.new_watch != state.old_watch{
+			count_watch(new_watch); //Включаем точки на часах
+			old_watch = new_watch;
+		}
+
 }
