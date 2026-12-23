@@ -257,7 +257,7 @@ impl<'d> outs_spi<'d> {
     self.fill_rect(0, 148, 465, 2, ILI9488_CYAN);
     self.fill_rect(0, 2, 2, 148, ILI9488_CYAN);
     self.fill_rect(463, 2, 2, 148, ILI9488_CYAN);
-    self.draw_image_pos(GRAD_W, GRAD_W_PLACE);
+    self.draw_image_pos(GRAD_BIG, GRAD_BIG_PLACE);
     self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
     }
 
@@ -272,7 +272,6 @@ pub struct Pos {
     x: u16,
     y: u16,
 }
-
 pub const ONE_MIN_PLACE: Pos = Pos { x: 397, y: 56 }; // Позиция единиц минут
 pub const DEC_MIN_PLACE: Pos = Pos { x: 375, y: 56 }; // Позиция десятков минут
 pub const ONE_H_PLACE: Pos = Pos { x: 340, y: 56 }; // Позиция единиц часов
@@ -286,5 +285,8 @@ pub const TEMP_SET_HUNDRED_PLACE: Pos = Pos { x: 342, y: 111 }; // Позици�
 pub const ANIMAL_PLACE: Pos = Pos { x: 8, y: 35 }; // Позиция животного
 pub const WORD_PLACE: Pos = Pos { x: 170, y: 11 }; // Позиция слова
 pub const DOTS_PLACE: Pos = Pos { x: 365, y: 66 }; // 
+pub const GRAD_BIG_PLACE: Pos = Pos { x: 405, y: 47 }; // 
+pub const TERMOMETR_BIG_PLACE: Pos = Pos { x: 250, y: 38 }; //
+pub const OFF_PLACE: Pos = Pos { x: 2, y: 5 }; //
 
 //---------------------------------------------------------------------------------------------------------------
