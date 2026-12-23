@@ -18,8 +18,9 @@ use init::timers_init::init_tim4;
 use init::timers_init::init_tim5;
 use init::uart_init::init_uart1_rx;
 use panic_probe as _;
-use uart_rx::{PACKET_SIZE, take_valid_packet, uart1_rx_task};
-use embassy_time::Timer;
+use uart_rx::{PACKET_SIZE, uart1_rx_task};
+use embassy_futures::select::{select, Either};
+use embassy_time::{Duration, Instant, Timer};
 
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
@@ -98,12 +99,29 @@ async fn main(spawner: Spawner) {
     let mut packet = [0u8; PACKET_SIZE];
 
     let mut state = ui::UiState::default();
-    
+    let mut next_tick = Instant::now();
 
     loop {
-        if take_valid_packet(&mut packet) {
+        let now = Instant::now();
+    let delay = if next_tick > now {
+        next_tick - now
+    } else {
+       Duration::from_ticks(0)
+    };
+
+    match select(uart_rx::RX_CHANNEL.receive(), Timer::after(delay)).await {
+        Either::First(packet) => {
             ui::check_images(&mut display, &mut state, &packet);
         }
-        Timer::after_millis(10).await;
+        Either::Second(()) => {
+            // тик: мигание точек, кадр кулера, проверка 10-секундного Off
+            // ui::on_tick(&mut display, &mut state);
+
+            next_tick += Duration::from_millis(500);
+            if next_tick < Instant::now() {
+                next_tick = Instant::now();
+            }
+        }
+    }
     }
 }

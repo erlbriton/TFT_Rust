@@ -1,7 +1,7 @@
 use crate::images_content::*;
 use crate::init::consts::*;
 use crate::init::spi_init::outs_spi;
-use embassy_time::Instant;
+//use embassy_time::Instant;
 use crate::init::functions_tft9488::*;
 
 #[derive(Default)]
@@ -29,6 +29,13 @@ pub struct UiState {
     pub last_drawn_error: Option<u8>, // Храним, что нарисовали в прошлый раз
     pub var_off: bool,
     pub old_watch: Option<bool>, 
+    pub old_fire: bool,
+    pub old_fire_90: bool,
+    pub old_fire_180: bool,
+    pub pass_start_tim2: bool,
+    pub dots_blinking: bool,
+    pub cooler_frame: bool,
+    pub cooler_on: bool,
 }
 
 pub static ANIMALS: [&[u16]; 11] = [
@@ -81,7 +88,7 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_tempset3 = packet[10];
     state.new_set = packet[11];
     state.new_watch = packet[12] != 0;
-    state.new_fire = packet[13] != 1;
+    state.new_fire = packet[13] != 0;
     state.new_fire_90 = packet[14] != 0;
     state.new_fire_180 = packet[15] != 0;
     state.new_tmp_plt1 = packet[16];
@@ -96,109 +103,114 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     // =====================================================================
     if state.error > 7 {
         state.error = 0
-    } // В массиве ERROR_MESSAGES всего 8 элементов (0-7) 
+    }; // В массиве ERROR_MESSAGES всего 8 элементов (0-7) 
     if state.new_set > 10 {
         state.new_set = 0
     }; // В массивах картинок 11 элементов (0-10)
     // Защита цифр (чтобы не выйти за пределы массивов от 0 до 9)
     if state.new_temp1 > 9 {
         state.new_temp1 = 0;
-    }
+    };
     if state.new_temp2 > 9 {
         state.new_temp2 = 0;
-    }
+    };
     if state.new_temp3 > 9 {
         state.new_temp3 = 0;
-    }
+    };
 
     if state.new_tempset1 > 9 {
         state.new_tempset1 = 0;
-    }
+    };
     if state.new_tempset2 > 9 {
         state.new_tempset2 = 0;
-    }
+    };
     if state.new_tempset3 > 9 {
         state.new_tempset3 = 0;
-    }
+    };
 
     // Защита времени (минуты 0-59, часы 0-23)
     if state.new_one_min > 9 {
         state.new_one_min = 0;
-    }
+    };
     if state.new_dec_min > 5 {
         state.new_dec_min = 0; // Минут не может быть больше 59
-    }
+    };
     if state.new_one_h > 9 {
         state.new_one_h = 0;
-    }
+    };
     if state.new_dec_h > 2 {
         state.new_dec_h = 0; // Часов не может быть больше 23
-    }
+    };
 
 let mut force_error_screen: bool = false;
-let mut pass_start_tim2: bool = false;
-    if (4..=7).contains(&state.error) { 
-        // Фатальные ошибки - показываем всегда
+
+if (4..=7).contains(&state.error) {
+    // Фатальные ошибки — показываем всегда
+    force_error_screen = true;
+} else if (1..=3).contains(&state.error) {
+    // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
+    if (sec % 10) >= 5 {
         force_error_screen = true;
-    } else if (1..=3).contains(&state.error) {
-        // Нефатальные: цикл 90 секунд (60 сек норма + 30 сек ошибка)
-        // Каждую минуту (с 0 по 60 сек) - норма, с 60 по 90 сек - ошибка
-        if ((sec % 10) >= 5) {
-            force_error_screen = true;
-        }
-    }
-
-    // 2. ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
-    // Если в прошлом цикле была Ошибка (1), а сейчас Норма (0)
-    if state.last_force_state  && !force_error_screen {
-        display.fill_screen(ILI9488_BLACK); // Чистим экран перед возвратом
-        display.screen_first(state); // Рисуем сетку, рамки и статику основного экрана
-        state.var_off = false; // Сбрасываем флаг Off, чтобы всё отрисовалось заново
-        state.last_drawn_error = None;//сбрасываем флаг отрисовки ошибки
-        state.old_watch = None; // Принуждаем систему обновить точки часов
-    }
-    state.last_force_state = force_error_screen; // Запоминаем текущее состояние для следующего цикла
-
-
-// 2. Основная развилка отрисовки
-	if state.error == 0 || !force_error_screen {
-	if state.new_set > 10 {
-	        return;} // Игнорируем некорректный пакет.
-	if state.new_set != 0{      //Если новый 11 член массива массива не равен "0"
-		pass_start_tim2 = false;
-		if state.var_off { //Если быстро крутили и повар не стерся
-			display.screen_first(state); //Рисуем начальный экран режимов
-			state.var_off = false; //обнуляем флаг режима Off   cooler_0
-		}
     }
 }
 
-//------------------------ Картинка и слово -----------------------------------------------------------------------------------------
+// ЛОГИКА ПЕРЕРИСОВКИ ПРИ ВОЗВРАТЕ
+if state.last_force_state && !force_error_screen {
+    display.fill_screen(ILI9488_BLACK);
+    display.screen_first(state);
+    state.var_off = false;
+    state.last_drawn_error = None;
+    state.old_watch = None;
+}
+state.last_force_state = force_error_screen;
 
-display.draw_image_pos(ANIMALS[state.new_set as usize], ANIMAL_PLACE);// Изменяем картинку режима приготовления
-display.draw_image_pos(WORDS[state.new_set as usize], WORD_PLACE);// Изменяем слово режима приготовления
+// Основная развилка отрисовки
+if state.error == 0 || !force_error_screen {
+    if state.new_set != 0 {
+        state.pass_start_tim2 = false;
 
-//------------------------------ Часы -----------------------------------------------------------------------------------------------
-display.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE);// Изменяем единицы минут
-display.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE);// Изменяем десятки минут
-display.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE);// Изменяем единицы часов
-display.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE);// Изменяем десятки часов
+        if state.var_off {
+            display.screen_first(state);
+            state.var_off = false;
+        }
 
-//--------------------------- Текущая температура ------------------------------------------------------------------------------------
+        // Картинка и слово
+        display.draw_image_pos(ANIMALS[state.new_set as usize], ANIMAL_PLACE);
+        display.draw_image_pos(WORDS[state.new_set as usize], WORD_PLACE);
 
-display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);// Изменяем единицы текущей температуры
-display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);// Изменяем десятки текущей температуры
-display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);// Изменяем сотни текущей температуры
+        // Часы
+        display.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE);
+        display.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE);
+        display.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE);
+        display.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE);
 
-//--------------------------- Установленная температура ------------------------------------------------------------------------------
-display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);// Изменяем единицы установленной температуры
-display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);// Изменяем десятки установленной температуры
-display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);// Изменяем сотни установленной температуры
+        // Текущая температура
+        display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);
+        display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);
+        display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);
 
-//---------------- Включаем или выключаем точки в часах --------------------------------
-		// if state.new_watch != state.old_watch{
-		// 	count_watch(new_watch); //Включаем точки на часах
-		// 	old_watch = new_watch;
-		// }
+        // Установленная температура
+        display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);
+        display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);
+        display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);
 
+        // Точки в часах
+        if state.old_watch != Some(state.new_watch) {
+            // display.count_watch(state.new_watch); // TODO: включить, когда count_watch будет готов
+            state.old_watch = Some(state.new_watch);
+        }
+
+        // TODO: огонь (FIRE0/FIRE90/FIRE180), count_mode_2, cooler_on, old_*
+    } else {
+        // new_set == 0: Off
+        if !state.var_off && !state.pass_start_tim2 {
+            // TODO: запуск 10-секундного таймаута; пока просто помечаем
+            state.pass_start_tim2 = true;
+        } else if state.var_off && state.pass_start_tim2 {
+            display.draw_turn_off(state); // TODO: реализовать метод draw_turn_off
+        }
+    }
+} else {
+    // TODO: экран ошибки (cooler_stop, остановка мигания, рамка, VNIMANIE, текст)
+}
 }
