@@ -57,6 +57,7 @@ async fn main(spawner: Spawner) {
 
     let mut uart1_rx = init_uart1_rx(p.USART1, p.PA10, p.DMA2_CH2); //  
     spawner.spawn(uart1_rx_task(uart1_rx).unwrap());
+    defmt::info!("spawn done, starting display init");
 
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
     let mut display = init::spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
