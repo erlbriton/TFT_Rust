@@ -18,4 +18,5 @@ pub mod termometr;
 pub use termometr::TERMOMETR;
 pub mod vnimanie;
 pub use vnimanie::VNIMANIE;
-
+pub mod grad_big;
+pub use grad_big::GRAD_BIG;
