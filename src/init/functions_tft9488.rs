@@ -246,6 +246,21 @@ impl<'d> outs_spi<'d> {
         }
     }
 
+    pub fn draw_turn_off(&mut self, state: &mut UiState){
+        // Остановить мигание точек и кулер (пока через состояние; анимация — в on_tick)
+    state.dots_blinking = false;
+    state.cooler_on = false;
+
+    self.draw_image_pos(DOTS_OFF, DOTS_PLACE);
+    self.draw_image_pos(OFF, OFF_PLACE);
+    self.fill_rect(0, 0, 465, 2, ILI9488_CYAN);
+    self.fill_rect(0, 148, 465, 2, ILI9488_CYAN);
+    self.fill_rect(0, 2, 2, 148, ILI9488_CYAN);
+    self.fill_rect(463, 2, 2, 148, ILI9488_CYAN);
+    self.draw_image_pos(GRAD_W, GRAD_W_PLACE);
+    self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
+    }
+
     // Функция для работы подобия #define
     pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
         self.draw_image_at(img, pos.x, pos.y);

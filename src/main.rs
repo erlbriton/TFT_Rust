@@ -114,12 +114,11 @@ async fn main(spawner: Spawner) {
             ui::check_images(&mut display, &mut state, &packet);
         }
         Either::Second(()) => {
-            // тик: мигание точек, кадр кулера, проверка 10-секундного Off
-            // ui::on_tick(&mut display, &mut state);
+    ui::on_tick(&mut display, &mut state);
 
-            next_tick += Duration::from_millis(500);
-            if next_tick < Instant::now() {
-                next_tick = Instant::now();
+    next_tick += Duration::from_millis(500);
+    if next_tick < Instant::now() {
+        next_tick = Instant::now();
             }
         }
     }

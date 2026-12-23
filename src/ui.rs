@@ -3,6 +3,7 @@ use crate::init::consts::*;
 use crate::init::spi_init::outs_spi;
 //use embassy_time::Instant;
 use crate::init::functions_tft9488::*;
+use embassy_time::{Duration, Instant};
 
 #[derive(Default)]
 pub struct UiState {
@@ -32,7 +33,7 @@ pub struct UiState {
     pub old_fire: bool,
     pub old_fire_90: bool,
     pub old_fire_180: bool,
-    pub pass_start_tim2: bool,
+    pub turn_off_deadline: Option<embassy_time::Instant>,
     pub dots_blinking: bool,
     pub cooler_frame: bool,
     pub cooler_on: bool,
@@ -167,11 +168,12 @@ state.last_force_state = force_error_screen;
 // Основная развилка отрисовки
 if state.error == 0 || !force_error_screen {
     if state.new_set != 0 {
-        state.pass_start_tim2 = false;
+        state.turn_off_deadline = None; // отменяем ожидание Off
 
         if state.var_off {
             display.screen_first(state);
             state.var_off = false;
+            state.turn_off_deadline = None;
         }
 
         // Картинка и слово
@@ -203,14 +205,24 @@ if state.error == 0 || !force_error_screen {
         // TODO: огонь (FIRE0/FIRE90/FIRE180), count_mode_2, cooler_on, old_*
     } else {
         // new_set == 0: Off
-        if !state.var_off && !state.pass_start_tim2 {
-            // TODO: запуск 10-секундного таймаута; пока просто помечаем
-            state.pass_start_tim2 = true;
-        } else if state.var_off && state.pass_start_tim2 {
-            display.draw_turn_off(state); // TODO: реализовать метод draw_turn_off
+        if !state.var_off && state.turn_off_deadline.is_none() {
+        state.turn_off_deadline =
+            Some(Instant::now() + Duration::from_secs(10)); // взводим 10-секундный таймер
+    } else if state.var_off {
+        display.draw_turn_off(state); // уже в Off — обновляем большие цифры температуры
         }
     }
 } else {
     // TODO: экран ошибки (cooler_stop, остановка мигания, рамка, VNIMANIE, текст)
 }
+}
+
+pub fn on_tick(display: &mut outs_spi<'_>, state: &mut UiState) {
+    if let Some(deadline) = state.turn_off_deadline {
+        if Instant::now() >= deadline {
+            state.turn_off_deadline = None;
+            display.draw_turn_off(state); // рисуем повара и всё, что с ним связано
+            state.var_off = true;
+        }
+    }
 }
