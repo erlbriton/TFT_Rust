@@ -273,5 +273,8 @@ pub const COOLER_180_PLACE: Pos = Pos { x: 200, y: 73 };
 pub const TEMP_CURR_ONE_BIG_PLACE: Pos = Pos { x: 370, y: 43 };
 pub const TEMP_CURR_TEN_BIG_PLACE: Pos = Pos { x: 335, y: 43 };
 pub const TEMP_CURR_HUNDRED_BIG_PLACE: Pos = Pos { x: 300, y: 43 };
+pub const FIRE_0_PLACE: Pos = Pos { x: 2, y: 127 };
+pub const FIRE_90_PLACE: Pos = Pos { x: 125, y: 5 };
+pub const FIRE_180_PLACE: Pos = Pos { x: 2, y: 5 };
 
 //---------------------------------------------------------------------------------------------------------------

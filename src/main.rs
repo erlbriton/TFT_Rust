@@ -5,7 +5,6 @@ mod images_content;
 mod init;
 mod uart_rx;
 mod ui;
-
 use defmt_rtt as _;
 use embassy_executor::Spawner;
 use embassy_stm32::Config;
