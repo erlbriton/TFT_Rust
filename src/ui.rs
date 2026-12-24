@@ -195,6 +195,7 @@ if state.error == 0 || !force_error_screen {
         display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);
         display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);
         display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);
+        display.draw_image_pos(COOLER_0, COOLER_0_PLACE);
 
         // Точки в часах
         if state.old_watch != Some(state.new_watch) {

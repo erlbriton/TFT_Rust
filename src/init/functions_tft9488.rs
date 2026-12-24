@@ -229,6 +229,7 @@ impl<'d> outs_spi<'d> {
             DIGIT_GREEN[state.new_tempset3 as usize],
             TEMP_SET_HUNDRED_PLACE,
         ); //Установленная температура сотни
+        self.draw_image_pos(COOLER_0, COOLER_0_PLACE);
     }
 
     // ---------------Включаем точки на часах---------------
@@ -255,6 +256,10 @@ impl<'d> outs_spi<'d> {
     self.fill_rect(463, 2, 2, 148, ILI9488_CYAN);
     self.draw_image_pos(GRAD_BIG, GRAD_BIG_PLACE);
     self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
+    self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
+    self.draw_image_pos(DIGIT_BIG[state.new_temp1 as usize], TEMP_CURR_ONE_BIG_PLACE);
+    self.draw_image_pos(DIGIT_BIG[state.new_temp2 as usize], TEMP_CURR_TEN_BIG_PLACE);
+    self.draw_image_pos(DIGIT_BIG[state.new_temp3 as usize], TEMP_CURR_HUNDRED_BIG_PLACE);
     }
 
     // Функция для работы подобия #define
@@ -283,6 +288,11 @@ pub const WORD_PLACE: Pos = Pos { x: 170, y: 11 }; // Позиция слова
 pub const DOTS_PLACE: Pos = Pos { x: 365, y: 66 }; //  
 pub const GRAD_BIG_PLACE: Pos = Pos { x: 405, y: 47 }; // 
 pub const TERMOMETR_BIG_PLACE: Pos = Pos { x: 250, y: 38 }; //
-pub const OFF_PLACE: Pos = Pos { x: 2, y: 5 }; //
+pub const OFF_PLACE: Pos = Pos { x: 2, y: 5 }; // Кот - повар
+pub const COOLER_0_PLACE: Pos = Pos { x: 200, y: 73 };
+pub const COOLER_180_PLACE: Pos = Pos { x: 200, y: 73 };
+pub const TEMP_CURR_ONE_BIG_PLACE: Pos = Pos { x: 370, y: 43 };
+pub const TEMP_CURR_TEN_BIG_PLACE: Pos = Pos { x: 335, y: 43 };
+pub const TEMP_CURR_HUNDRED_BIG_PLACE: Pos = Pos { x: 342, y: 43 };
 
 //---------------------------------------------------------------------------------------------------------------
