@@ -37,6 +37,8 @@ pub struct UiState {
     pub dots_blinking: bool,
     pub cooler_frame: bool,
     pub cooler_on: bool,
+    pub dots_visible: bool, // Видимость точек
+    pub dots_tick_divider: u8,   // 0..1, считает тики для точек
 }
 
 pub static ANIMALS: [&[u16]; 11] = [
@@ -196,7 +198,7 @@ if state.error == 0 || !force_error_screen {
 
         // Точки в часах
         if state.old_watch != Some(state.new_watch) {
-            // display.count_watch(state.new_watch); // TODO: включить, когда count_watch будет готов
+            display.count_watch(state, state.new_watch);
             state.old_watch = Some(state.new_watch);
         }
 
@@ -223,4 +225,25 @@ pub fn on_tick(display: &mut outs_spi<'_>, state: &mut UiState) {
             state.var_off = true;
         }
     }
+    if let Some(deadline) = state.turn_off_deadline {
+        if Instant::now() >= deadline {
+            state.turn_off_deadline = None;
+            display.draw_turn_off(state);
+            state.var_off = true;
+        }
+    }
+
+    // Мигание точек: только когда включено и мы на основном экране
+   if state.dots_blinking && state.new_set != 0 && state.error == 0 {
+    state.dots_tick_divider += 1;
+    if state.dots_tick_divider >= 2 {
+        state.dots_tick_divider = 0;
+        state.dots_visible = !state.dots_visible;
+        if state.dots_visible {
+            display.draw_image_pos(DOTS, DOTS_PLACE);
+        } else {
+            display.draw_image_pos(DOTS_OFF, DOTS_PLACE);
+        }
+    }
+}
 }

@@ -232,19 +232,15 @@ impl<'d> outs_spi<'d> {
     }
 
     // ---------------Включаем точки на часах---------------
-    pub fn count_watch(&mut self, new_watch: bool) {
-        if new_watch {
-            //HAL_TIM_Base_Start_IT(&htim4); //Если пришла команда "пуск режима" - включаем мигание
-        } else
-        //Если пришла команда "стоп режима" -
-        {
-            // tim4.stop();
-            // tim4.enable_update_interrupt(false); //отключаем мигание
-            // tim4.clear_update_interrupt();
-            // //is_dots_mode = 0;
-            self.draw_image_pos(DOTS, DOTS_PLACE); //показываем немигающие точки
-        }
+    pub fn count_watch(&mut self, state: &mut UiState, on: bool) {
+    if on {
+        state.dots_blinking = true;
+    } else {
+        state.dots_blinking = false;
+        state.dots_visible = true;
+        self.draw_image_pos(DOTS, DOTS_PLACE);
     }
+}
 
     pub fn draw_turn_off(&mut self, state: &mut UiState){
         // Остановить мигание точек и кулер (пока через состояние; анимация — в on_tick)

@@ -119,7 +119,6 @@ async fn main(spawner: Spawner) {
         }
         Either::Second(()) => {
     ui::on_tick(&mut display, &mut state);
-
     next_tick += Duration::from_millis(500);
     if next_tick < Instant::now() {
         next_tick = Instant::now();
