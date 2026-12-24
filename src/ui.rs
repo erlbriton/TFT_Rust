@@ -118,7 +118,6 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     if state.new_temp3 > 9 {
         state.new_temp3 = 0;
     };
-
     if state.new_tempset1 > 9 {
         state.new_tempset1 = 0;
     };
@@ -128,7 +127,6 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     if state.new_tempset3 > 9 {
         state.new_tempset3 = 0;
     };
-
     // Защита времени (минуты 0-59, часы 0-23)
     if state.new_one_min > 9 {
         state.new_one_min = 0;
