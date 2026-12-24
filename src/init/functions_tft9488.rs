@@ -198,13 +198,13 @@ impl<'d> outs_spi<'d> {
         self.draw_image_at(COOLER_0, 200, 73);
 
         self.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE); //Изменяем единицы минут
-        self.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], ONE_MIN_PLACE); //Изменяем десятки минут
-        self.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_MIN_PLACE); //Изменяем единицы часов
-        self.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], ONE_MIN_PLACE); //Изменяем десятки часов
+        self.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE); //Изменяем десятки минут
+        self.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE); //Изменяем единицы часов
+        self.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE); //Изменяем десятки часов
         self.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE); //Текущая температура единицы
         self.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE); //Текущая температура десятки
         self.draw_image_pos( DIGIT_GREEN[state.new_temp3 as usize],TEMP_CURR_HUNDRED_PLACE,); //Текущая температура сотни
-        self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize],TEMP_CURR_HUNDRED_PLACE,); //Установленная температура единицы
+        self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize],TEMP_SET_ONE_PLACE,); //Установленная температура единицы
         self.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE); //Установленная температура десятки
         self.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize],TEMP_SET_HUNDRED_PLACE, ); //Установленная температура сотни
         self.draw_image_pos(COOLER_0, COOLER_0_PLACE);
