@@ -73,7 +73,7 @@ pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
 pub static FIRE90: [&[u16]; 2] = [FIRE90_OFF, FIRE_90];
 pub static FIRE180: [&[u16]; 2] = [FIRE0_OFF, FIRE_180];
 pub static WORDS: [&[u16]; 11] = [
-    BEAR, PRED, SUSHCA, USTANOVKA, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET,
+    BEAR, PRED, SUSHCA, TEMPERATURE, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET,
 ];
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
