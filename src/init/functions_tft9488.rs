@@ -131,19 +131,6 @@ impl<'d> outs_spi<'d> {
     pub fn draw_image_at(&mut self, img: &[u16], x: u16, y: u16) {
         let mut w = img[0];
         let mut h = img[1];
-        //--------------------------------------------------------------------------------------------------
-        // defmt::info!(
-        //     "draw: len={} w={} h={} first4={:#x},{:#x},{:#x},{:#x} ptr={:#x}",
-        //     img.len(),
-        //     w,
-        //     h,
-        //     img[0],
-        //     img[1],
-        //     img[2],
-        //     img[3],
-        //     img.as_ptr() as usize
-       // );
-        //---------------------------------------------------------------------------------------------------------
         let pixels = &img[2..];
 
         // rudimentary clipping
@@ -216,50 +203,44 @@ impl<'d> outs_spi<'d> {
         self.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], ONE_MIN_PLACE); //Изменяем десятки часов
         self.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE); //Текущая температура единицы
         self.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE); //Текущая температура десятки
-        self.draw_image_pos(
-            DIGIT_GREEN[state.new_temp3 as usize],
-            TEMP_CURR_HUNDRED_PLACE,
-        ); //Текущая температура сотни
-        self.draw_image_pos(
-            DIGIT_GREEN[state.new_tempset1 as usize],
-            TEMP_CURR_HUNDRED_PLACE,
-        ); //Установленная температура единицы
+        self.draw_image_pos( DIGIT_GREEN[state.new_temp3 as usize],TEMP_CURR_HUNDRED_PLACE,); //Текущая температура сотни
+        self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize],TEMP_CURR_HUNDRED_PLACE,); //Установленная температура единицы
         self.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE); //Установленная температура десятки
-        self.draw_image_pos(
-            DIGIT_GREEN[state.new_tempset3 as usize],
-            TEMP_SET_HUNDRED_PLACE,
-        ); //Установленная температура сотни
+        self.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize],TEMP_SET_HUNDRED_PLACE, ); //Установленная температура сотни
         self.draw_image_pos(COOLER_0, COOLER_0_PLACE);
     }
 
     // ---------------Включаем точки на часах---------------
     pub fn count_watch(&mut self, state: &mut UiState, on: bool) {
-    if on {
-        state.dots_blinking = true;
-    } else {
-        state.dots_blinking = false;
-        state.dots_visible = true;
-        self.draw_image_pos(DOTS, DOTS_PLACE);
+        if on {
+            state.dots_blinking = true;
+        } else {
+            state.dots_blinking = false;
+            state.dots_visible = true;
+            self.draw_image_pos(DOTS, DOTS_PLACE);
+        }
     }
-}
 
-    pub fn draw_turn_off(&mut self, state: &mut UiState){
+    pub fn draw_turn_off(&mut self, state: &mut UiState) {
         // Остановить мигание точек и кулер (пока через состояние; анимация — в on_tick)
-    state.dots_blinking = false;
-    state.cooler_on = false;
+        state.dots_blinking = false;
+        state.cooler_on = false;
 
-    self.draw_image_pos(DOTS_OFF, DOTS_PLACE);
-    self.draw_image_pos(OFF, OFF_PLACE);
-    self.fill_rect(0, 0, 465, 2, ILI9488_CYAN);
-    self.fill_rect(0, 148, 465, 2, ILI9488_CYAN);
-    self.fill_rect(0, 2, 2, 148, ILI9488_CYAN);
-    self.fill_rect(463, 2, 2, 148, ILI9488_CYAN);
-    self.draw_image_pos(GRAD_BIG, GRAD_BIG_PLACE);
-    self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
-    self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
-    self.draw_image_pos(DIGIT_BIG[state.new_temp1 as usize], TEMP_CURR_ONE_BIG_PLACE);
-    self.draw_image_pos(DIGIT_BIG[state.new_temp2 as usize], TEMP_CURR_TEN_BIG_PLACE);
-    self.draw_image_pos(DIGIT_BIG[state.new_temp3 as usize], TEMP_CURR_HUNDRED_BIG_PLACE);
+        self.draw_image_pos(DOTS_OFF, DOTS_PLACE);
+        self.draw_image_pos(OFF, OFF_PLACE);
+        self.fill_rect(0, 0, 465, 2, ILI9488_CYAN);
+        self.fill_rect(0, 148, 465, 2, ILI9488_CYAN);
+        self.fill_rect(0, 2, 2, 148, ILI9488_CYAN);
+        self.fill_rect(463, 2, 2, 148, ILI9488_CYAN);
+        self.draw_image_pos(GRAD_BIG, GRAD_BIG_PLACE);
+        self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
+        self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
+        self.draw_image_pos(DIGIT_BIG[state.new_temp1 as usize], TEMP_CURR_ONE_BIG_PLACE);
+        self.draw_image_pos(DIGIT_BIG[state.new_temp2 as usize], TEMP_CURR_TEN_BIG_PLACE);
+        self.draw_image_pos(
+            DIGIT_BIG[state.new_temp3 as usize],
+            TEMP_CURR_HUNDRED_BIG_PLACE,
+        );
     }
 
     // Функция для работы подобия #define

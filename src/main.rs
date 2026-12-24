@@ -44,14 +44,14 @@ async fn main(spawner: Spawner) {
 
     let p = embassy_stm32::init(config);
 
-    let mut tim2 = init_tim2(p.TIM2);
-    let _ = &mut tim2;
+    // let mut tim2 = init_tim2(p.TIM2);
+    // let _ = &mut tim2;
 
-    let mut tim4 = init_tim4(p.TIM4);
-    let _ = &mut tim4;
+    // let mut tim4 = init_tim4(p.TIM4);
+    // let _ = &mut tim4;
 
-    let mut tim5 = init_tim5(p.TIM5);
-    let _ = &mut tim5;
+    // let mut tim5 = init_tim5(p.TIM5);
+    // let _ = &mut tim5;
 
     //  let uart1_rx = init_uart1_rx(p.USART1, p.PA10, p.DMA2_CH2);
 
@@ -62,10 +62,10 @@ async fn main(spawner: Spawner) {
     // Инициализация дисплея: SPI1 + CS(PB1) + DC(PC4) + RST(PB0)
     let mut display = init::spi_init::init_outs(p.PB0, p.PB1, p.PC4, p.SPI1, p.PA5, p.PA7);
 
-    tim2.stop();
-    tim2.enable_update_interrupt(false);
-    tim5.stop();
-    tim5.enable_update_interrupt(false);
+    // tim2.stop();
+    // tim2.enable_update_interrupt(false);
+    // tim5.stop();
+    // tim5.enable_update_interrupt(false);
 
     display.init_9488().await;
 
