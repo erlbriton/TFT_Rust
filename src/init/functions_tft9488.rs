@@ -224,6 +224,7 @@ impl<'d> outs_spi<'d> {
     pub fn draw_turn_off(&mut self, state: &mut UiState) {
         // Остановить мигание точек и кулер (пока через состояние; анимация — в on_tick)
         state.dots_blinking = false;
+        state.old_watch = None;
         state.cooler_on = false;
 
         self.draw_image_pos(DOTS_OFF, DOTS_PLACE);
@@ -237,10 +238,7 @@ impl<'d> outs_spi<'d> {
         self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
         self.draw_image_pos(DIGIT_BIG[state.new_temp1 as usize], TEMP_CURR_ONE_BIG_PLACE);
         self.draw_image_pos(DIGIT_BIG[state.new_temp2 as usize], TEMP_CURR_TEN_BIG_PLACE);
-        self.draw_image_pos(
-            DIGIT_BIG[state.new_temp3 as usize],
-            TEMP_CURR_HUNDRED_BIG_PLACE,
-        );
+        self.draw_image_pos(DIGIT_BIG[state.new_temp3 as usize], TEMP_CURR_HUNDRED_BIG_PLACE);
     }
 
     // Функция для работы подобия #define
@@ -274,6 +272,6 @@ pub const COOLER_0_PLACE: Pos = Pos { x: 200, y: 73 };
 pub const COOLER_180_PLACE: Pos = Pos { x: 200, y: 73 };
 pub const TEMP_CURR_ONE_BIG_PLACE: Pos = Pos { x: 370, y: 43 };
 pub const TEMP_CURR_TEN_BIG_PLACE: Pos = Pos { x: 335, y: 43 };
-pub const TEMP_CURR_HUNDRED_BIG_PLACE: Pos = Pos { x: 342, y: 43 };
+pub const TEMP_CURR_HUNDRED_BIG_PLACE: Pos = Pos { x: 300, y: 43 };
 
 //---------------------------------------------------------------------------------------------------------------
