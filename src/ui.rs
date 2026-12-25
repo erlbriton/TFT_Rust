@@ -1,6 +1,6 @@
-
 use crate::images_content::*;
 use crate::init::consts::*;
+use crate::init::fonts::FONT_11X18;
 use crate::init::functions_tft9488::*;
 use crate::init::spi_init::outs_spi;
 use embassy_time::{Duration, Instant};
@@ -30,15 +30,16 @@ pub struct UiState {
     pub last_drawn_error: Option<u8>, // Храним, что нарисовали в прошлый раз
     pub var_off: bool,
     pub old_watch: Option<bool>,
-    pub old_fire: bool,
-    pub old_fire_90: bool,
-    pub old_fire_180: bool,
+    // pub old_fire: bool,
+    // pub old_fire_90: bool,
+    //  pub old_fire_180: bool,
     pub turn_off_deadline: Option<Instant>,
     pub dots_blinking: bool,
     pub cooler_frame: bool,
     pub cooler_on: bool,
-    pub dots_visible: bool, // Видимость точек
+    pub dots_visible: bool,    // Видимость точек
     pub dots_tick_divider: u8, // 0..1, считает тики для точек
+    pub old_mode_2: bool,
 }
 
 pub static ANIMALS: [&[u16]; 11] = [
@@ -67,15 +68,33 @@ pub static DIGIT_GREEN: [&[u16]; 11] = [
 ];
 
 pub static DIGIT_WHITE: [&[u16]; 10] = [
-    ZERO_WHITE, ONE_WHITE, TWO_WHITE, THREE_WHITE, FOUR_WHITE, FIVE_WHITE, SIX_WHITE, SEVEN_WHITE,
-    EIGHT_WHITE, NINE_WHITE,
+    ZERO_WHITE,
+    ONE_WHITE,
+    TWO_WHITE,
+    THREE_WHITE,
+    FOUR_WHITE,
+    FIVE_WHITE,
+    SIX_WHITE,
+    SEVEN_WHITE,
+    EIGHT_WHITE,
+    NINE_WHITE,
 ];
 
 pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
 pub static FIRE90: [&[u16]; 2] = [FIRE90_OFF, FIRE_90];
 pub static FIRE180: [&[u16]; 2] = [FIRE0_OFF, FIRE_180];
 pub static WORDS: [&[u16]; 11] = [
-    BEAR, PRED, SUSHCA, TEMPERATURE, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET,
+    BEAR,
+    PRED,
+    SUSHCA,
+    TEMPERATURE,
+    GRILL,
+    ZAPEKANIE,
+    CONVEKCIA,
+    INTENSIV,
+    STANDART,
+    CULINAR,
+    SVET,
 ];
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
@@ -98,6 +117,17 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
     state.new_tmp_plt2 = packet[17];
     state.new_mode_2 = packet[18] != 0;
     state.error = packet[19];
+
+    pub static ERROR_MESSAGES: [&str; 8] = [
+        "",
+        "ОБНАРУЖЕН ОБРЫВ НИЖНЕГО ТЭНА",
+        "ОБНАРУЖЕН ОБРЫВ ВЕРХНЕГО ТЭНА",
+        "ОБНАРУЖЕН ОБРЫВ БОКОВОГО ТЭНА",
+        "ОБНАРУЖЕНА АВАРИЯ НИЖНЕГО ТЭНА",
+        "ОБНАРУЖЕНА АВАРИЯ ВЕРХНЕГО ТЭНА",
+        "ОБНАРУЖЕНА АВАРИЯ БОКОВОГО ТЭНА",
+        "ОБНАРУЖЕНО ВКЛЮЧЕНИЕ ВСЕХ ТЭНОВ",
+    ];
 
     let sec = Instant::now().as_secs();
 
@@ -190,12 +220,18 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
             // Текущая температура
             display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);
             display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);
+            display.draw_image_pos(
+                DIGIT_GREEN[state.new_temp3 as usize],
+                TEMP_CURR_HUNDRED_PLACE,
+            );
 
             // Установленная температура
             display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);
             display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);
+            display.draw_image_pos(
+                DIGIT_GREEN[state.new_tempset3 as usize],
+                TEMP_SET_HUNDRED_PLACE,
+            );
 
             // Кулер: включение/выключение по режиму
             let want_cooler = matches!(state.new_set, 1 | 2 | 6 | 7 | 9);
@@ -213,9 +249,16 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
                 state.old_watch = Some(state.new_watch);
             }
 
+            // Огонь
             display.draw_image_pos(FIRE0[state.new_fire as usize], FIRE_0_PLACE);
             display.draw_image_pos(FIRE90[state.new_fire_90 as usize], FIRE_90_PLACE);
             display.draw_image_pos(FIRE180[state.new_fire_180 as usize], FIRE_180_PLACE);
+
+            //Рамка на часах при установке времени
+            if state.new_mode_2 != state.old_mode_2 {
+                display.count_mode_2(state.new_mode_2);
+                state.old_mode_2 = state.new_mode_2;
+            }
         } else {
             // new_set == 0: Off
             state.cooler_on = false;
@@ -228,11 +271,33 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
             }
         }
     } else {
-        // TODO: экран ошибки (остановка мигания, рамка, VNIMANIE, текст)
-        state.cooler_on = false;
-        state.cooler_frame = false;
-        state.dots_blinking = false;
-        state.old_watch = None;
+        if state.last_drawn_error != Some(state.error) {
+            display.fill_screen(ILI9488_BLACK);
+            state.dots_blinking = false;
+            state.dots_tick_divider = 0;
+            state.dots_visible = false;
+            state.old_watch = None;
+            state.cooler_on = false;
+            state.cooler_frame = false;
+
+            display.fill_rect(0, 3, 465, 2, ILI9488_CYAN); // горизонт
+            display.fill_rect(0, 151, 465, 2, ILI9488_CYAN); // горизонт
+            display.fill_rect(0, 5, 2, 148, ILI9488_CYAN); // вертикаль
+            display.fill_rect(463, 5, 2, 148, ILI9488_CYAN); // вертикаль
+
+            display.draw_image_pos(VNIMANIE, VNIMANIE_PLACE);
+
+            display.write_string(
+                80,
+                60,
+                ERROR_MESSAGES[state.error as usize],
+                FONT_11X18,
+                ILI9488_WHITE,
+                ILI9488_BLACK,
+            );
+
+            state.last_drawn_error = Some(state.error);
+        }
     }
 }
 

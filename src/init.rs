@@ -5,3 +5,4 @@ pub mod spi_init;
 pub mod uart_init;
 pub mod timers_init;
 pub mod irq;
+pub mod fonts;

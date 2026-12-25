@@ -3,6 +3,7 @@ use super::spi_init::outs_spi;
 use crate::images_content::*;
 use crate::ui::UiState;
 use crate::ui::*;
+use crate::init::fonts::FontDef;
 
 impl<'d> outs_spi<'d> {
     pub fn set_addr_window(&mut self, x0: u16, y0: u16, x1: u16, y1: u16) {
@@ -241,9 +242,93 @@ impl<'d> outs_spi<'d> {
         self.draw_image_pos(DIGIT_BIG[state.new_temp3 as usize], TEMP_CURR_HUNDRED_BIG_PLACE);
     }
 
+    // Рамка вокруг часов
+    pub fn count_mode_2(&mut self, new_mode_2: bool) {
+    let color = if new_mode_2 {
+        ILI9488_RED
+    } else {
+        ILI9488_BLACK
+    };
+
+    self.fill_rect(312, 50, 110, 3, color);
+    self.fill_rect(312, 53, 3, 47, color);
+    self.fill_rect(312, 100, 110, 3, color);
+    self.fill_rect(419, 53, 3, 47, color);
+}
+
+// fn char_to_index(c: char) -> u8 {
+//     match c {
+//         ' ' => 0,
+//         'А'..='Я' => (c as u32 - 'А' as u32) as u8 + 1,
+//         'а'..='п' => (c as u32 - 'а' as u32) as u8 + 1,
+//         'р'..='я' => (c as u32 - 'р' as u32) as u8 + 17,
+//         _ => 0,
+//     }
+// }
+
+pub fn write_char(
+    &mut self,
+    x: u16,
+    y: u16,
+    index: u8,
+    font: FontDef,
+    color: u16,
+    bgcolor: u16,
+) {
+    self.set_addr_window(
+        x,
+        y,
+        x + font.width as u16 - 1,
+        y + font.height as u16 - 1,
+    );
+
+    let height = font.height as usize;
+    let width = font.width as usize;
+
+    for i in 0..height {
+        let b = font.data[index as usize * height + i];
+        for j in 0..width {
+            if (b & (0x8000u16 >> j)) != 0 {
+                self.write_16_bit_color(color);
+            } else {
+                self.write_16_bit_color(bgcolor);
+            }
+        }
+    }
+}
+
+pub fn write_string(
+    &mut self,
+    mut x: u16,
+    y: u16,
+    s: &str,
+    font: FontDef,
+    color: u16,
+    bgcolor: u16,
+) {
+    for c in s.chars() {
+        let index = char_to_index(c);
+        self.write_char(x, y, index, font, color, bgcolor);
+        x += font.width as u16;
+        if x + font.width as u16 >= ILI9488_TFTWIDTH as u16 {
+            break;
+        }
+    }
+}
+
     // Функция для работы подобия #define
     pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
         self.draw_image_at(img, pos.x, pos.y);
+    }
+}
+
+fn char_to_index(c: char) -> u8 {
+    match c {
+        ' ' => 0,
+        'А'..='Я' => (c as u32 - 'А' as u32) as u8 + 1,
+        'а'..='п' => (c as u32 - 'а' as u32) as u8 + 1,
+        'р'..='я' => (c as u32 - 'р' as u32) as u8 + 17,
+        _ => 0,
     }
 }
 //-----------------------------Делаем подобие #define------------------------------------------------------------
@@ -276,5 +361,6 @@ pub const TEMP_CURR_HUNDRED_BIG_PLACE: Pos = Pos { x: 300, y: 43 };
 pub const FIRE_0_PLACE: Pos = Pos { x: 2, y: 127 };
 pub const FIRE_90_PLACE: Pos = Pos { x: 125, y: 5 };
 pub const FIRE_180_PLACE: Pos = Pos { x: 2, y: 5 };
+pub const VNIMANIE_PLACE: Pos = Pos { x: 150, y: 11 };
 
 //---------------------------------------------------------------------------------------------------------------
