@@ -256,16 +256,6 @@ impl<'d> outs_spi<'d> {
     self.fill_rect(419, 53, 3, 47, color);
 }
 
-// fn char_to_index(c: char) -> u8 {
-//     match c {
-//         ' ' => 0,
-//         'А'..='Я' => (c as u32 - 'А' as u32) as u8 + 1,
-//         'а'..='п' => (c as u32 - 'а' as u32) as u8 + 1,
-//         'р'..='я' => (c as u32 - 'р' as u32) as u8 + 17,
-//         _ => 0,
-//     }
-// }
-
 pub fn write_char(
     &mut self,
     x: u16,

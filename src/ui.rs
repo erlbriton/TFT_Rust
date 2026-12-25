@@ -26,13 +26,10 @@ pub struct UiState {
     pub new_tmp_plt2: u8,
     pub new_mode_2: bool, // Рамка вокруг часов
     pub error: u8,
-    pub last_force_state: bool, // Храним предыдущее состояние (0-норма, 1-ошибка)
+    pub last_force_state: bool,       // Храним предыдущее состояние (0-норма, 1-ошибка)
     pub last_drawn_error: Option<u8>, // Храним, что нарисовали в прошлый раз
     pub var_off: bool,
     pub old_watch: Option<bool>,
-    // pub old_fire: bool,
-    // pub old_fire_90: bool,
-    //  pub old_fire_180: bool,
     pub turn_off_deadline: Option<Instant>,
     pub dots_blinking: bool,
     pub cooler_frame: bool,
@@ -42,60 +39,20 @@ pub struct UiState {
     pub old_mode_2: bool,
 }
 
-pub static ANIMALS: [&[u16]; 11] = [
-    CONVEKCIA, COW, TEA, TERMO, LAMB, HEN, PIG, RABBIT, FISH, CAP, BEAR,
-];
+pub static ANIMALS: [&[u16]; 11] = [CONVEKCIA, COW, TEA, TERMO, LAMB, HEN, PIG, RABBIT, FISH, CAP, BEAR];
 
 pub static COOLER: [&[u16]; 2] = [COOLER_0, COOLER_180];
 
-pub static DIGIT_BIG: [&[u16]; 10] = [
-    ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG,
-    NINE_BIG,
-];
+pub static DIGIT_BIG: [&[u16]; 10] = [ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG, NINE_BIG];
 
-pub static DIGIT_GREEN: [&[u16]; 11] = [
-    ZERO_GREEN,
-    ONE_GREEN,
-    TWO_GREEN,
-    THREE_GREEN,
-    FOUR_GREEN,
-    FIVE_GREEN,
-    SIX_GREEN,
-    SEVEN_GREEN,
-    EIGHT_GREEN,
-    NINE_GREEN,
-    TMP_OFF,
-];
+pub static DIGIT_GREEN: [&[u16]; 11] = [ZERO_GREEN, ONE_GREEN, TWO_GREEN, THREE_GREEN, FOUR_GREEN, FIVE_GREEN, SIX_GREEN, SEVEN_GREEN, EIGHT_GREEN, NINE_GREEN, TMP_OFF];
 
-pub static DIGIT_WHITE: [&[u16]; 10] = [
-    ZERO_WHITE,
-    ONE_WHITE,
-    TWO_WHITE,
-    THREE_WHITE,
-    FOUR_WHITE,
-    FIVE_WHITE,
-    SIX_WHITE,
-    SEVEN_WHITE,
-    EIGHT_WHITE,
-    NINE_WHITE,
-];
+pub static DIGIT_WHITE: [&[u16]; 10] = [ZERO_WHITE, ONE_WHITE, TWO_WHITE, THREE_WHITE, FOUR_WHITE, FIVE_WHITE, SIX_WHITE, SEVEN_WHITE, EIGHT_WHITE, NINE_WHITE];
 
 pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
 pub static FIRE90: [&[u16]; 2] = [FIRE90_OFF, FIRE_90];
 pub static FIRE180: [&[u16]; 2] = [FIRE0_OFF, FIRE_180];
-pub static WORDS: [&[u16]; 11] = [
-    BEAR,
-    PRED,
-    SUSHCA,
-    TEMPERATURE,
-    GRILL,
-    ZAPEKANIE,
-    CONVEKCIA,
-    INTENSIV,
-    STANDART,
-    CULINAR,
-    SVET,
-];
+pub static WORDS: [&[u16]; 11] = [BEAR, PRED, SUSHCA, TEMPERATURE, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET];
 
 pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
     state.new_one_min = packet[1];
@@ -220,18 +177,12 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
             // Текущая температура
             display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);
             display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);
-            display.draw_image_pos(
-                DIGIT_GREEN[state.new_temp3 as usize],
-                TEMP_CURR_HUNDRED_PLACE,
-            );
+            display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);
 
             // Установленная температура
             display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);
             display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);
-            display.draw_image_pos(
-                DIGIT_GREEN[state.new_tempset3 as usize],
-                TEMP_SET_HUNDRED_PLACE,
-            );
+            display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);
 
             // Кулер: включение/выключение по режиму
             let want_cooler = matches!(state.new_set, 1 | 2 | 6 | 7 | 9);
@@ -287,14 +238,7 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
 
             display.draw_image_pos(VNIMANIE, VNIMANIE_PLACE);
 
-            display.write_string(
-                80,
-                60,
-                ERROR_MESSAGES[state.error as usize],
-                FONT_11X18,
-                ILI9488_WHITE,
-                ILI9488_BLACK,
-            );
+            display.write_string(80, 60, ERROR_MESSAGES[state.error as usize], FONT_11X18, ILI9488_WHITE, ILI9488_BLACK);
 
             state.last_drawn_error = Some(state.error);
         }
