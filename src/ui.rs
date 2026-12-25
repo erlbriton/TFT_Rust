@@ -7,16 +7,10 @@ use embassy_time::{Duration, Instant};
 
 #[derive(Default)]
 pub struct UiState {
-    pub new_one_min: u8,
-    pub new_dec_min: u8,
-    pub new_one_h: u8,
-    pub new_dec_h: u8,
-    pub new_temp1: u8,
-    pub new_temp2: u8,
-    pub new_temp3: u8,
-    pub new_tempset1: u8,
-    pub new_tempset2: u8,
-    pub new_tempset3: u8,
+    pub minutes: u8,
+    pub hours: u8,
+    pub temperature_forno: u8,
+    pub temperature_set: u8,
     pub new_set: u8,
     pub new_watch: bool, // Точки в часах
     pub new_fire: bool,
@@ -40,40 +34,29 @@ pub struct UiState {
 }
 
 pub static ANIMALS: [&[u16]; 11] = [CONVEKCIA, COW, TEA, TERMO, LAMB, HEN, PIG, RABBIT, FISH, CAP, BEAR];
-
 pub static COOLER: [&[u16]; 2] = [COOLER_0, COOLER_180];
-
 pub static DIGIT_BIG: [&[u16]; 10] = [ZERO_BIG, ONE_BIG, TWO_BIG, THREE_BIG, FOUR_BIG, FIVE_BIG, SIX_BIG, SEVEN_BIG, EIGHT_BIG, NINE_BIG];
-
 pub static DIGIT_GREEN: [&[u16]; 11] = [ZERO_GREEN, ONE_GREEN, TWO_GREEN, THREE_GREEN, FOUR_GREEN, FIVE_GREEN, SIX_GREEN, SEVEN_GREEN, EIGHT_GREEN, NINE_GREEN, TMP_OFF];
-
 pub static DIGIT_WHITE: [&[u16]; 10] = [ZERO_WHITE, ONE_WHITE, TWO_WHITE, THREE_WHITE, FOUR_WHITE, FIVE_WHITE, SIX_WHITE, SEVEN_WHITE, EIGHT_WHITE, NINE_WHITE];
-
 pub static FIRE0: [&[u16]; 2] = [FIRE0_OFF, FIRE_0];
 pub static FIRE90: [&[u16]; 2] = [FIRE90_OFF, FIRE_90];
 pub static FIRE180: [&[u16]; 2] = [FIRE0_OFF, FIRE_180];
 pub static WORDS: [&[u16]; 11] = [BEAR, PRED, SUSHCA, TEMPERATURE, GRILL, ZAPEKANIE, CONVEKCIA, INTENSIV, STANDART, CULINAR, SVET];
 
-pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 21]) {
-    state.new_one_min = packet[1];
-    state.new_dec_min = packet[2];
-    state.new_one_h = packet[3];
-    state.new_dec_h = packet[4];
-    state.new_temp1 = packet[5];
-    state.new_temp2 = packet[6];
-    state.new_temp3 = packet[7];
-    state.new_tempset1 = packet[8];
-    state.new_tempset2 = packet[9];
-    state.new_tempset3 = packet[10];
-    state.new_set = packet[11];
-    state.new_watch = packet[12] != 0;
-    state.new_fire = packet[13] != 0;
-    state.new_fire_90 = packet[14] != 0;
-    state.new_fire_180 = packet[15] != 0;
-    state.new_tmp_plt1 = packet[16];
-    state.new_tmp_plt2 = packet[17];
-    state.new_mode_2 = packet[18] != 0;
-    state.error = packet[19];
+pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u8; 15]) {
+    state.minutes = packet[1];
+    state.hours = packet[2];
+    state.temperature_forno = packet[3];
+    state.temperature_set = packet[4];
+    state.new_set = packet[5];
+    state.new_watch = packet[6] != 0;
+    state.new_fire = packet[7] != 0;
+    state.new_fire_90 = packet[8] != 0;
+    state.new_fire_180 = packet[9] != 0;
+    state.new_tmp_plt1 = packet[10];
+    state.new_tmp_plt2 = packet[11];
+    state.new_mode_2 = packet[12] != 0;
+    state.error = packet[13];
 
     pub static ERROR_MESSAGES: [&str; 8] = [
         "",
@@ -98,38 +81,13 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
         state.new_set = 0;
     }
 
-    // Защита цифр (чтобы не выйти за пределы массивов от 0 до 9)
-    if state.new_temp1 > 9 {
-        state.new_temp1 = 0;
-    }
-    if state.new_temp2 > 9 {
-        state.new_temp2 = 0;
-    }
-    if state.new_temp3 > 9 {
-        state.new_temp3 = 0;
-    }
-    if state.new_tempset1 > 9 {
-        state.new_tempset1 = 0;
-    }
-    if state.new_tempset2 > 9 {
-        state.new_tempset2 = 0;
-    }
-    if state.new_tempset3 > 9 {
-        state.new_tempset3 = 0;
+    // Защита времени (минуты 0-59, часы 0-99)
+    if state.minutes > 59 {
+        state.minutes = 0;
     }
 
-    // Защита времени (минуты 0-59, часы 0-23)
-    if state.new_one_min > 9 {
-        state.new_one_min = 0;
-    }
-    if state.new_dec_min > 5 {
-        state.new_dec_min = 0;
-    }
-    if state.new_one_h > 9 {
-        state.new_one_h = 0;
-    }
-    if state.new_dec_h > 2 {
-        state.new_dec_h = 0;
+    if state.hours > 99 {
+        state.hours = 0;
     }
 
     let mut force_error_screen: bool = false;
@@ -168,21 +126,29 @@ pub fn check_images(display: &mut outs_spi<'_>, state: &mut UiState, packet: &[u
             display.draw_image_pos(ANIMALS[state.new_set as usize], ANIMAL_PLACE);
             display.draw_image_pos(WORDS[state.new_set as usize], WORD_PLACE);
 
-            // Часы
-            display.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE);
-            display.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE);
-            display.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE);
-            display.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE);
+            // Время
+            let one_min = (state.minutes % 10) as usize;
+            let dec_min = (state.minutes / 10) as usize;
+            let one_h = (state.hours % 10) as usize;
+            let dec_h = (state.hours / 10) as usize;
+            display.draw_image_pos(DIGIT_WHITE[one_min], ONE_MIN_PLACE);
+            display.draw_image_pos(DIGIT_WHITE[dec_min], DEC_MIN_PLACE);
+            display.draw_image_pos(DIGIT_WHITE[one_h], ONE_H_PLACE);
+            display.draw_image_pos(DIGIT_WHITE[dec_h], DEC_H_PLACE);
 
             // Текущая температура
-            display.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_temp3 as usize], TEMP_CURR_HUNDRED_PLACE);
+            let one_temperature_forno = (state.temperature_forno % 10) as usize;
+            let dec_temperature_forno = (state.temperature_forno / 10 % 10) as usize;
+            let hundred_temperature_forno = (state.temperature_forno / 100) as usize;
+            display.draw_image_pos(DIGIT_GREEN[one_temperature_forno], TEMP_CURR_ONE_PLACE);
+            display.draw_image_pos(DIGIT_GREEN[dec_temperature_forno], TEMP_CURR_TEN_PLACE);
+            display.draw_image_pos(DIGIT_GREEN[hundred_temperature_forno], TEMP_CURR_HUNDRED_PLACE);
 
             // Установленная температура
-            display.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize], TEMP_SET_ONE_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE);
-            display.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize], TEMP_SET_HUNDRED_PLACE);
+            let [ones, tens, hundreds] = to_digits(state.temperature_set);
+            display.draw_image_pos(DIGIT_GREEN[ones], TEMP_SET_ONE_PLACE);
+            display.draw_image_pos(DIGIT_GREEN[tens], TEMP_SET_TEN_PLACE);
+            display.draw_image_pos(DIGIT_GREEN[hundreds], TEMP_SET_HUNDRED_PLACE);
 
             // Кулер: включение/выключение по режиму
             let want_cooler = matches!(state.new_set, 1 | 2 | 6 | 7 | 9);

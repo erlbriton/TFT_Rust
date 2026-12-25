@@ -3,7 +3,7 @@ use embassy_stm32::usart::UartRx;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 
-pub const PACKET_SIZE: usize = 21;
+pub const PACKET_SIZE: usize = 15;
 const MARKER: u8 = 151;
 
 // Канал, через который задача приёма передаёт валидные пакеты в main.
@@ -22,7 +22,7 @@ pub async fn uart1_rx_task(mut uart1_rx: UartRx<'static, Async>) {
                 defmt::warn!("rx ok len={}", len);
                 if len >= PACKET_SIZE {
                     let frame = &rx_buf[..PACKET_SIZE];
-                    if frame[0] == MARKER && frame[20] == MARKER {
+                    if frame[0] == MARKER && frame[14] == MARKER {
                         let mut packet = [0u8; PACKET_SIZE];
                         packet.copy_from_slice(frame);
                         RX_CHANNEL.send(packet).await;

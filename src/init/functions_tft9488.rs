@@ -1,9 +1,9 @@
 use super::consts::*;
 use super::spi_init::outs_spi;
 use crate::images_content::*;
+use crate::init::fonts::FontDef;
 use crate::ui::UiState;
 use crate::ui::*;
-use crate::init::fonts::FontDef;
 
 impl<'d> outs_spi<'d> {
     pub fn set_addr_window(&mut self, x0: u16, y0: u16, x1: u16, y1: u16) {
@@ -151,13 +151,7 @@ impl<'d> outs_spi<'d> {
         let mut count: usize = 0;
         //------------------------------------------------------------------------------------------
         if (w as usize) * (h as usize) > pixels.len() {
-            defmt::error!(
-                "BAD IMAGE: len={} w={} h={} pixels={}",
-                img.len(),
-                w,
-                h,
-                pixels.len()
-            );
+            defmt::error!("BAD IMAGE: len={} w={} h={} pixels={}", img.len(), w, h, pixels.len());
             return;
         }
         //------------------------------------------------------------------------------------
@@ -198,16 +192,24 @@ impl<'d> outs_spi<'d> {
         self.draw_image_at(BARBECUE, 430, 9);
         self.draw_image_at(COOLER_0, 200, 73);
 
-        self.draw_image_pos(DIGIT_WHITE[state.new_one_min as usize], ONE_MIN_PLACE); //Изменяем единицы минут
-        self.draw_image_pos(DIGIT_WHITE[state.new_dec_min as usize], DEC_MIN_PLACE); //Изменяем десятки минут
-        self.draw_image_pos(DIGIT_WHITE[state.new_one_h as usize], ONE_H_PLACE); //Изменяем единицы часов
-        self.draw_image_pos(DIGIT_WHITE[state.new_dec_h as usize], DEC_H_PLACE); //Изменяем десятки часов
-        self.draw_image_pos(DIGIT_GREEN[state.new_temp1 as usize], TEMP_CURR_ONE_PLACE); //Текущая температура единицы
-        self.draw_image_pos(DIGIT_GREEN[state.new_temp2 as usize], TEMP_CURR_TEN_PLACE); //Текущая температура десятки
-        self.draw_image_pos( DIGIT_GREEN[state.new_temp3 as usize],TEMP_CURR_HUNDRED_PLACE,); //Текущая температура сотни
-        self.draw_image_pos(DIGIT_GREEN[state.new_tempset1 as usize],TEMP_SET_ONE_PLACE,); //Установленная температура единицы
-        self.draw_image_pos(DIGIT_GREEN[state.new_tempset2 as usize], TEMP_SET_TEN_PLACE); //Установленная температура десятки
-        self.draw_image_pos(DIGIT_GREEN[state.new_tempset3 as usize],TEMP_SET_HUNDRED_PLACE, ); //Установленная температура сотни
+        let one_min = (state.minutes % 10) as usize;
+        let dec_min = (state.minutes / 10) as usize;
+        let one_h = (state.hours % 10) as usize;
+        let dec_h = (state.hours / 10) as usize;
+        self.draw_image_pos(DIGIT_WHITE[one_min], ONE_MIN_PLACE); //Изменяем единицы минут
+        self.draw_image_pos(DIGIT_WHITE[dec_min], DEC_MIN_PLACE); //Изменяем десятки минут
+        self.draw_image_pos(DIGIT_WHITE[one_h], ONE_H_PLACE); //Изменяем единицы часов
+        self.draw_image_pos(DIGIT_WHITE[dec_h], DEC_H_PLACE); //Изменяем десятки часов
+
+        let [ones, tens, hundreds] = to_digits(state.temperature_forno);
+        self.draw_image_pos(DIGIT_GREEN[ones], TEMP_CURR_ONE_PLACE); //Текущая температура единицы
+        self.draw_image_pos(DIGIT_GREEN[tens], TEMP_CURR_TEN_PLACE); //Текущая температура десятки
+        self.draw_image_pos(DIGIT_GREEN[hundreds], TEMP_CURR_HUNDRED_PLACE); //Текущая температура сотни
+
+        let [ones, tens, hundreds] = to_digits(state.temperature_set);
+        self.draw_image_pos(DIGIT_GREEN[ones], TEMP_SET_ONE_PLACE); //Установленная температура единицы
+        self.draw_image_pos(DIGIT_GREEN[tens], TEMP_SET_TEN_PLACE); //Установленная температура десятки
+        self.draw_image_pos(DIGIT_GREEN[hundreds], TEMP_SET_HUNDRED_PLACE); //Установленная температура сотни
         self.draw_image_pos(COOLER_0, COOLER_0_PLACE);
     }
 
@@ -237,74 +239,50 @@ impl<'d> outs_spi<'d> {
         self.draw_image_pos(GRAD_BIG, GRAD_BIG_PLACE);
         self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
         self.draw_image_pos(TERMOMETR_BIG, TERMOMETR_BIG_PLACE);
-        self.draw_image_pos(DIGIT_BIG[state.new_temp1 as usize], TEMP_CURR_ONE_BIG_PLACE);
-        self.draw_image_pos(DIGIT_BIG[state.new_temp2 as usize], TEMP_CURR_TEN_BIG_PLACE);
-        self.draw_image_pos(DIGIT_BIG[state.new_temp3 as usize], TEMP_CURR_HUNDRED_BIG_PLACE);
+        let [ones, tens, hundreds] = to_digits(state.temperature_forno);
+        self.draw_image_pos(DIGIT_BIG[ones], TEMP_CURR_ONE_BIG_PLACE);
+        self.draw_image_pos(DIGIT_BIG[tens], TEMP_CURR_TEN_BIG_PLACE);
+        self.draw_image_pos(DIGIT_BIG[hundreds], TEMP_CURR_HUNDRED_BIG_PLACE);
     }
 
     // Рамка вокруг часов
     pub fn count_mode_2(&mut self, new_mode_2: bool) {
-    let color = if new_mode_2 {
-        ILI9488_RED
-    } else {
-        ILI9488_BLACK
-    };
+        let color = if new_mode_2 { ILI9488_RED } else { ILI9488_BLACK };
 
-    self.fill_rect(312, 50, 110, 3, color);
-    self.fill_rect(312, 53, 3, 47, color);
-    self.fill_rect(312, 100, 110, 3, color);
-    self.fill_rect(419, 53, 3, 47, color);
-}
+        self.fill_rect(312, 50, 110, 3, color);
+        self.fill_rect(312, 53, 3, 47, color);
+        self.fill_rect(312, 100, 110, 3, color);
+        self.fill_rect(419, 53, 3, 47, color);
+    }
 
-pub fn write_char(
-    &mut self,
-    x: u16,
-    y: u16,
-    index: u8,
-    font: FontDef,
-    color: u16,
-    bgcolor: u16,
-) {
-    self.set_addr_window(
-        x,
-        y,
-        x + font.width as u16 - 1,
-        y + font.height as u16 - 1,
-    );
+    pub fn write_char(&mut self, x: u16, y: u16, index: u8, font: FontDef, color: u16, bgcolor: u16) {
+        self.set_addr_window(x, y, x + font.width as u16 - 1, y + font.height as u16 - 1);
 
-    let height = font.height as usize;
-    let width = font.width as usize;
+        let height = font.height as usize;
+        let width = font.width as usize;
 
-    for i in 0..height {
-        let b = font.data[index as usize * height + i];
-        for j in 0..width {
-            if (b & (0x8000u16 >> j)) != 0 {
-                self.write_16_bit_color(color);
-            } else {
-                self.write_16_bit_color(bgcolor);
+        for i in 0..height {
+            let b = font.data[index as usize * height + i];
+            for j in 0..width {
+                if (b & (0x8000u16 >> j)) != 0 {
+                    self.write_16_bit_color(color);
+                } else {
+                    self.write_16_bit_color(bgcolor);
+                }
             }
         }
     }
-}
 
-pub fn write_string(
-    &mut self,
-    mut x: u16,
-    y: u16,
-    s: &str,
-    font: FontDef,
-    color: u16,
-    bgcolor: u16,
-) {
-    for c in s.chars() {
-        let index = char_to_index(c);
-        self.write_char(x, y, index, font, color, bgcolor);
-        x += font.width as u16;
-        if x + font.width as u16 >= ILI9488_TFTWIDTH as u16 {
-            break;
+    pub fn write_string(&mut self, mut x: u16, y: u16, s: &str, font: FontDef, color: u16, bgcolor: u16) {
+        for c in s.chars() {
+            let index = char_to_index(c);
+            self.write_char(x, y, index, font, color, bgcolor);
+            x += font.width as u16;
+            if x + font.width as u16 >= ILI9488_TFTWIDTH as u16 {
+                break;
+            }
         }
     }
-}
 
     // Функция для работы подобия #define
     pub fn draw_image_pos(&mut self, img: &[u16], pos: Pos) {
@@ -320,6 +298,11 @@ fn char_to_index(c: char) -> u8 {
         'р'..='я' => (c as u32 - 'р' as u32) as u8 + 17,
         _ => 0,
     }
+
+}
+
+pub fn to_digits(volume: u8) -> [usize; 3] {
+    [(volume % 10) as usize, (volume / 10 % 10) as usize, (volume / 100) as usize]
 }
 //-----------------------------Делаем подобие #define------------------------------------------------------------
 #[derive(Clone, Copy)]
