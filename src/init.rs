@@ -6,3 +6,4 @@ pub mod uart_init;
 pub mod timers_init;
 pub mod irq;
 pub mod fonts;
+pub mod system_init;
